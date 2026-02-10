@@ -16,11 +16,10 @@ EXPERIMENT_NAME = "multi_task_bert_calcam"
 RESULTS_DIRECTORY = './results/experiment'
 PRETRAINED_MODEL_NAME = "distilbert-base-uncased"
 BERT_CONFIG = BertConfig.from_pretrained(PRETRAINED_MODEL_NAME)
-NUM_TRAIN_EPOCHS = 10
+NUM_TRAIN_EPOCHS = 1
 
-# Hyperparameters
 output_directory = RESULTS_DIRECTORY
-eval_strategy = 'epoch'  # FIX 1: Changed from evaluation_strategy
+eval_strategy = 'epoch'  
 per_device_train_batch_size = 4
 per_device_eval_batch_size = 4
 gradient_accumulation_steps = 2  
@@ -45,14 +44,12 @@ gradient_checkpointing = False
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 mlflow.set_experiment(EXPERIMENT_NAME)
 
-# Start MLflow run
 mlflow.start_run(run_name=f"training_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
 
-# Log hyperparameters
 mlflow.log_params({
     'pretrained_model': PRETRAINED_MODEL_NAME,
     'output_directory': output_directory,
-    'eval_strategy': eval_strategy,  # FIX 2: Changed from evaluation_strategy
+    'eval_strategy': eval_strategy,  
     'per_device_train_batch_size': per_device_train_batch_size,
     'per_device_eval_batch_size': per_device_eval_batch_size,
     'gradient_accumulation_steps': gradient_accumulation_steps,
@@ -75,7 +72,6 @@ mlflow.set_tag("num_tasks", len(label_names))
 
 
 class MLflowLoggingCallback(TrainerCallback):
-    """Custom callback to log metrics to MLflow during training"""
     
     def on_log(self, args, state, control, logs=None, **kwargs):
         if logs is not None:
@@ -103,7 +99,6 @@ model = MultiTaskBertClass.from_pretrained(
     config=BERT_CONFIG
 )
 
-# Log model info
 total_params = sum(p.numel() for p in model.parameters())
 trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 mlflow.log_param("total_parameters", total_params)
@@ -112,7 +107,7 @@ mlflow.log_param("trainable_parameters", trainable_params)
 
 training_args = TrainingArguments(
     output_dir=output_directory,
-    eval_strategy=eval_strategy,  # FIX 3: Changed from evaluation_strategy
+    eval_strategy=eval_strategy, 
     learning_rate=learning_rate,
     per_device_train_batch_size=per_device_train_batch_size,
     per_device_eval_batch_size=per_device_eval_batch_size,
@@ -146,7 +141,7 @@ class MultiTaskDataCollator:
      
         batch = {
             'input_ids': [],
-            'attention_mask': [],  # FIX 4: Added attention_mask
+            'attention_mask': [],  
             'calcam1_labels': [],
             'calcam2_labels': [],
             'calcam3_labels': [],
@@ -201,12 +196,11 @@ class MultiTaskTrainer(Trainer):
         with torch.no_grad():
             outputs = model(**inputs, **labels)
             loss = outputs[0]
-            logits = outputs[1:]  # All 6 task logits
+            logits = outputs[1:]  
         
         if prediction_loss_only:
             return (loss, None, None)
         
-        # Stack labels in order
         labels_tuple = (
             labels['calcam1_labels'],
             labels['calcam2_labels'],
@@ -263,7 +257,6 @@ try:
     model_path = os.path.join(output_directory, "final_model")
     trainer.save_model(model_path)
     
-    # FIX 7: Wrap MLflow model logging in try-except
     try:
         mlflow.pytorch.log_model(
             pytorch_model=model,
@@ -272,7 +265,6 @@ try:
         )
     except Exception as e:
         print(f"Warning: Could not log model to MLflow registry: {e}")
-        # Log as artifact instead
         mlflow.log_artifacts(model_path, artifact_path="model")
     
     tokenizer_path = os.path.join(output_directory, "tokenizer")
