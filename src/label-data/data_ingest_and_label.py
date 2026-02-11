@@ -34,13 +34,18 @@ class DataLabel:
         print("✓ Loaded CSV with error='ignore' - some characters may have been skipped")
         return df
     
-    def create_labelling_prompt(self,conversation: str):
+    def create_labelling_prompt(self, conversation: str):
+    	return f"""{self.conversation_eval_prompt}
 
-        return f"""{self.conversation_eval_prompt} .
+---
 
-        Label the conversation below.
+## CONVERSATION TO EVALUATE:
 
-        CONVERSATION: {conversation}"""
+{conversation}
+
+---
+
+Please provide your evaluation as JSON only, with no additional text."""
     
 
     def label_conversation(self,conversation: str):
@@ -56,7 +61,7 @@ class DataLabel:
         format='json',
         options={
             'temperature': 0,  # Low temp for consistency
-            'num_ctx': 8000
+            'num_ctx': 12000
         }
         )
 
@@ -108,10 +113,10 @@ class DataLabel:
 if __name__=="__main__":
 
     labeldata = DataLabel(
-    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//ABIM_BehaviorAnalysis_medical_conversations.csv",  
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first10.csv",
-    model="llama3.1:8b",
+    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//AnalysisABIM_BehaviorConvos.csv",  
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first20.csv",
+    model="llama3.3:70b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=CONVERSATION_EVAL_PROMPT
     )
-    labeldata.load_and_label_conversations_together(limit=10)
+    labeldata.load_and_label_conversations_together(limit=None)
