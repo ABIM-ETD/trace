@@ -110,8 +110,8 @@ if __name__=="__main__":
 
     labeldata = DataLabel(
     path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//AnalysisABIM_BehaviorConvos.csv",  
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first20_agenda_setting_llama.csv",
-    model="llama3.3:70b",
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first20_agenda_setting_deepseek.csv",
+    model="deepseek-r1:14b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=AGENDA_SET_EVAL_PROMPT
     )

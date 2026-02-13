@@ -4,7 +4,6 @@ Your task is to evaluate **ONE specific dimension**: **Building Rapport & Establ
 
 You will receive a full conversation transcript and must:
 1. Score this dimension on a **0-1 binary scale** (0 = absent, 1 = present)
-2. Provide a **rationale** citing specific evidence from the conversation
 
 Your evaluation must be grounded in **what actually happens in the conversation** — not what you imagine or infer. Real clinical conversations are messy, informal, and imperfect. Doctors don't use textbook phrases. Score based on **communicative function and intent**, not keyword matching.
 
@@ -271,8 +270,7 @@ This counts as Score 1. "Hi" alone is minimal but technically satisfies checklis
 Your response must be valid JSON with this exact structure:
 ```json
 {
-  "cc_opening": <0 or 1>,
-  "cc_opening_rationale": "<Your rationale MUST include: (1) Direct quote showing where clinical content begins, (2) Explicit list of which checklist items 1-5 are satisfied (✓) or missing (✗), (3) Specific evidence from transcript, (4) Clear reasoning for score.>"
+  "cc_opening": <0 or 1>
 }
 ```
 
@@ -297,6 +295,5 @@ Before finalizing your score, verify:
 - **One checklist item is enough for a score of 1** — the doctor doesn't need to do everything
 - **Timing is critical** — opening behaviors must come BEFORE clinical content
 - **Function over form** — informal greetings count if they serve the rapport-building purpose
-- **Be evidence-based** — cite what you actually see in the transcript
 - **Output JSON only** — no thinking traces, no commentary, just the JSON object
 """

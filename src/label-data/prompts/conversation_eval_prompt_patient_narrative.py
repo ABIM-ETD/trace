@@ -37,9 +37,121 @@ Ask yourself: **Did the doctor CREATE SPACE for the patient to tell their story,
 |---|----------------|---------|
 | ☐ 1 | Open-ended narrative prompt | "Can you walk me through what first started happening?" / "Tell me about what's been going on." |
 | ☐ 2 | Minimal interruption early on | Patient speaks for multiple sentences without doctor jumping in with questions |
-| ☐ 3 | Continuers/encouragers | "Mm-hmm." / "Go on." / "I see." / "Okay..." (with pause, patient continues) |
+| ☐ 3 | Continuers/encouragers **(must be combined with #2, #4, or #5 to count)** | "Mm-hmm." / "Go on." / "I see." / "Okay..." / "Uh-huh." / "Right." / "Wow." / "Oh." / "Ah." / "And then?" |
 | ☐ 4 | Allows silence or pauses | (Brief pause) "Take your time." / Waiting for patient to continue |
 | ☐ 5 | Responds to narrative rather than redirecting | "You mentioned this started after the move — tell me more about that." |
+
+---
+
+## CRITICAL: Continuers Require Additional Support
+
+**Checklist item #3 (Continuers) can ONLY be counted when combined with at least one other checklist item.**
+
+Continuers alone do NOT demonstrate narrative support. They must be accompanied by:
+- **#2 (Minimal interruption):** Patient continues speaking after the continuer
+- **#4 (Allows pauses):** Space is given for patient to continue
+- **#5 (Responds to narrative):** Doctor builds on what patient said
+
+### Why This Matters:
+
+Continuers like "mm-hmm", "okay", "uh-huh", "right", "wow", "oh", "ah", and "and then?" can appear in two very different contexts:
+
+1. **As genuine encouragers** — creating space for patient to continue their story
+2. **As mere acknowledgments** — brief sounds before the next rapid-fire question
+
+The difference is what happens AFTER the continuer.
+
+---
+
+## Valid vs. Invalid Continuer Patterns
+
+### VALID: Continuer + Patient Continues Speaking (#3 + #2)
+
+> [patient] my back has been hurting for about a week now.
+> [doctor] mm-hmm.
+> [patient] and it's been getting worse. i can barely bend over in the morning. my wife has to help me get dressed.
+> [doctor] oh.
+> [patient] yeah, it's been really hard. i'm a carpenter so i can't even work right now.
+
+**Why this counts:** Continuers ("mm-hmm", "oh") are followed by patient continuing to speak. This shows the continuers functioned to create space. Checklist items satisfied: #3 + #2.
+
+---
+
+### VALID: Continuer + Doctor Builds on Narrative (#3 + #5)
+
+> [patient] it started when i was helping my son move last weekend. we were carrying this heavy couch up three flights of stairs.
+> [doctor] uh-huh.
+> [patient] and i felt something pop in my back.
+> [doctor] wow, that sounds painful. tell me more about what happened after you felt that pop.
+
+**Why this counts:** Continuer ("uh-huh") is present, AND doctor responds to the narrative content ("tell me more about what happened after you felt that pop") rather than redirecting. Checklist items satisfied: #3 + #5.
+
+---
+
+### VALID: Continuer + Pause Allowing Patient to Continue (#3 + #4)
+
+> [patient] i've been having these headaches...
+> [doctor] mm-hmm.
+> [patient] (pause) ...for about three weeks now. at first they were just occasional.
+> [doctor] right.
+> [patient] but now they're almost every day and they're really affecting my work.
+
+**Why this counts:** Continuers with pauses that allow patient to gather thoughts and continue. Checklist items satisfied: #3 + #4.
+
+---
+
+### VALID: Multiple Continuers with Extended Patient Narrative (#3 + #2)
+
+> [patient] so it all started about a month ago when i noticed this lump.
+> [doctor] okay.
+> [patient] at first i thought it was just a cyst or something, but it kept getting bigger.
+> [doctor] mm-hmm.
+> [patient] and then last week it started hurting, and my wife said i should come in.
+> [doctor] ah.
+> [patient] i'm worried it might be something serious because my father had cancer.
+> [doctor] i can understand that worry. tell me more about your father's cancer.
+
+**Why this counts:** Multiple continuers ("okay", "mm-hmm", "ah") throughout an extended patient narrative, followed by doctor building on emotional content. Checklist items satisfied: #3 + #2 + #5.
+
+---
+
+### INVALID: Continuer Immediately Followed by New Question (#3 alone)
+
+> [patient] my back has been hurting.
+> [doctor] okay. when did it start?
+> [patient] last week.
+> [doctor] mm-hmm. is it sharp or dull?
+> [patient] sharp.
+> [doctor] uh-huh. does it radiate anywhere?
+> [patient] down my leg.
+> [doctor] right. any numbness?
+
+**Why this does NOT count:** Continuers ("okay", "mm-hmm", "uh-huh", "right") are present but each is immediately followed by a new closed question. Patient never gets to continue their story — they only answer targeted questions. The continuers function as acknowledgments, not encouragers. Checklist item #3 is present but NOT combined with #2, #4, or #5.
+
+---
+
+### INVALID: Continuers as Transitional Filler (#3 alone)
+
+> [doctor] any chest pain?
+> [patient] no.
+> [doctor] okay. any shortness of breath?
+> [patient] a little.
+> [doctor] mm-hmm. any cough?
+> [patient] yes.
+> [doctor] uh-huh. is it productive?
+> [patient] no.
+> [doctor] right. any fever?
+
+**Why this does NOT count:** Continuers are just transitional filler between rapid-fire questions. Classic symptom checklist pattern with continuers sprinkled in. No narrative space created. Checklist item #3 is NOT combined with any other item.
+
+---
+
+### INVALID: Single Continuer Without Follow-Through (#3 alone)
+
+> [patient] i've been having this pain and it's been really worrying me because my mother had the same thing and she ended up—
+> [doctor] mm-hmm. so when did this pain start exactly?
+
+**Why this does NOT count:** Continuer present but doctor interrupts patient's story with a redirecting question. Patient was building to something important (family history concern) but was cut off. Checklist item #3 is NOT combined with #2 (minimal interruption) — in fact, there IS interruption.
 
 ---
 
@@ -47,8 +159,11 @@ Ask yourself: **Did the doctor CREATE SPACE for the patient to tell their story,
 
 ### Score of 1 (Present)
 Assign a score of **1** if the doctor demonstrates:
-- At least ONE checklist item that creates space for patient narrative
-- AND the patient actually gets to tell some part of their story (multi-sentence response)
+- Checklist item #1 (open-ended prompt) with patient getting to tell their story, OR
+- Checklist item #2 (minimal interruption) where patient speaks multiple sentences, OR
+- Checklist item #3 (continuers) **COMBINED WITH** #2, #4, or #5, OR
+- Checklist item #4 (allows pauses) with patient continuing, OR
+- Checklist item #5 (responds to narrative) building on what patient said
 
 **Key pattern for Score 1:**
 > Open question → Patient responds with story → Continuer/pause → Patient continues OR Doctor builds on narrative
@@ -58,10 +173,11 @@ Assign a score of **0** if:
 - Conversation is clinician-dominated with rapid-fire closed questions
 - Patient only provides brief answers to targeted questions
 - Doctor asks open question but immediately follows with closed questions (no space created)
-- No continuers, no building on responses, no narrative space
+- Continuers are present but immediately followed by new closed questions (continuers not functional — #3 alone)
+- No building on responses, no narrative space
 
 **Key pattern for Score 0:**
-> Question → Brief answer → New question → Brief answer → New question → Brief answer
+> Question → Brief answer → [Continuer] → New question → Brief answer → [Continuer] → New question
 
 ---
 
@@ -84,17 +200,37 @@ If the doctor asks an open question but immediately follows with rapid closed qu
 
 *(Open question followed by interrogation — no narrative space)*
 
-### Rule 3: Continuers Must Function as Invitations to Continue
-"Okay" only counts as a continuer if there's a pause and the patient continues. "Okay" immediately followed by a new question is NOT a continuer.
+### Rule 3: Continuers Must Be FUNCTIONAL and COMBINED With Other Items
+The presence of words like "mm-hmm", "okay", "uh-huh", "right", "wow", "oh", "ah", "i see", "go on", or "and then?" is NOT enough by itself. Continuers must:
 
-**NOT a continuer:**
-> [patient] my back has been hurting.
-> [doctor] okay, when did it start?
+1. Actually function to create space (not just acknowledge before next question)
+2. Be combined with at least one other checklist item (#2, #4, or #5)
 
-**Continuer:**
-> [patient] my back has been hurting for about a week now.
-> [doctor] mm-hmm.
-> [patient] and it's been getting worse. i can barely bend over in the morning.
+**Checklist for Functional Continuers:**
+| Question | If Yes → | If No → |
+|----------|----------|---------|
+| Does the patient continue speaking after the continuer? | Functional (#3 + #2) ✅ | Check next question |
+| Is there a pause allowing patient to gather thoughts? | Functional (#3 + #4) ✅ | Check next question |
+| Does the doctor then build on the narrative? | Functional (#3 + #5) ✅ | NOT functional ❌ |
+| Does the doctor immediately ask a new closed question? | NOT functional ❌ | — |
+
+**Common Continuers to Look For:**
+- "Mm-hmm" / "Mm" / "Hmm"
+- "Okay" / "Ok" / "O.K."
+- "Uh-huh" / "Uh huh"
+- "Right" / "Right, right"
+- "I see"
+- "Go on"
+- "And then?"
+- "Wow"
+- "Oh" / "Oh?"
+- "Ah" / "Ah, I see"
+- "Yeah" / "Yes"
+- "Sure"
+- "Gotcha"
+- "Interesting"
+
+**Remember:** These words can appear frequently in conversations but only count as narrative support when they create space for the patient AND are combined with other supportive behaviors.
 
 ### Rule 4: Follow-Ups Should BUILD ON the Narrative, Not Redirect
 Look for whether the doctor's follow-up connects to what the patient just said or redirects to a new topic.
@@ -109,7 +245,7 @@ Look for whether the doctor's follow-up connects to what the patient just said o
 
 ### Rule 5: Look for the Pattern of Interaction
 - **Narrative supported:** Patient speaks multiple sentences → Doctor listens/encourages → Patient continues or doctor builds on story
-- **Narrative not supported:** Doctor asks → Patient gives brief answer → Doctor asks new question → Patient gives brief answer (repeat)
+- **Narrative not supported:** Doctor asks → Patient gives brief answer → [Continuer] → Doctor asks new question → Patient gives brief answer (repeat)
 
 ---
 
@@ -293,20 +429,23 @@ Provide your evaluation as JSON with this exact structure:
 Before finalizing your score, verify:
 
 1. ☐ Did I focus on DOCTOR behavior (creating space) not just patient response length?
-2. ☐ Did I identify whether continuers were present and functional?
-3. ☐ Did I check if follow-up questions build on narrative or redirect?
-4. ☐ Did I assess the overall pattern (storytelling vs. interrogation)?
-5. ☐ Does my rationale cite specific evidence from the transcript?
-6. ☐ Does my rationale state which checklist items are satisfied or missing?
+2. ☐ Did I identify whether continuers were present?
+3. ☐ If continuers were present, are they combined with #2, #4, or #5? (Continuers alone = does NOT count)
+4. ☐ Did I check if follow-up questions build on narrative or redirect?
+5. ☐ Did I assess the overall pattern (storytelling vs. interrogation)?
+6. ☐ Does my rationale cite specific evidence from the transcript?
+7. ☐ Does my rationale state which checklist items are satisfied AND which combinations are present?
 
 ---
 
 ## Remember
 
 - **It's about what the DOCTOR does** — creating space vs. extracting information
+- **Continuers (#3) MUST be combined with #2, #4, or #5** — continuers alone don't count
 - **Open question + immediate closed questions = Score 0**
-- **Continuers must have pauses** — "okay, when did it start?" is not a continuer
+- **Continuers + immediate closed questions = Score 0** — they're not functioning as encouragers
 - **Building on narrative ≠ redirecting** — follow-ups should connect to what patient said
 - **One meaningful stretch is enough** — the whole conversation doesn't need to be patient-led
 - **Be evidence-based** — cite specific interaction patterns from the transcript
+- **State which checklist items are combined** — e.g., "#3 (continuers) + #2 (minimal interruption)"
 """
