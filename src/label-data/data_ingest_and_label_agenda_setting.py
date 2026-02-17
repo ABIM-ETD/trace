@@ -76,9 +76,8 @@ Please provide your evaluation as JSON only, with no additional text."""
             raise ValueError(f"Column conversation not found. Available columns: {df.columns.tolist()}")
         
         categories = [
-        "cc_agenda_set",
-        "cc_agenda_set_rationale" 
-    ]
+        "cc_agenda_set"
+        ]
     
         for cat in categories:
             df[cat] = None
@@ -109,9 +108,9 @@ Please provide your evaluation as JSON only, with no additional text."""
 if __name__=="__main__":
 
     labeldata = DataLabel(
-    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//AnalysisABIM_BehaviorConvos.csv",  
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first20_agenda_setting_deepseek.csv",
-    model="deepseek-r1:14b",
+    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//ABIM_BehaviorAnalysis_medical_conversations.csv",  
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_agenda_setting_final.csv",
+    model="llama3.3:70b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=AGENDA_SET_EVAL_PROMPT
     )

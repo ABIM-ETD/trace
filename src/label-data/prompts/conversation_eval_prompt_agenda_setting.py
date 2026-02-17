@@ -7,7 +7,6 @@ Your task is to evaluate **ONE specific dimension**: **Setting the Agenda Collab
 
 You will receive a full conversation transcript and must:
 1. Score this dimension on a **0-1 binary scale** (0 = absent, 1 = present)
-2. Provide a **rationale** citing specific evidence from the conversation
 
 Your evaluation must be grounded in **what actually happens in the conversation** — not what you imagine or infer. Real clinical conversations are messy, informal, and imperfect. Doctors don't use textbook phrases. Score based on **communicative function and intent**, not keyword matching.
 
@@ -266,8 +265,7 @@ Provide your evaluation as JSON with this exact structure:
 
 ```json
 {
-  "cc_agenda_set": <0 or 1>,
-  "cc_agenda_set_rationale": "<Your rationale here. Must include: (1) specific quotes or evidence from the conversation, (2) which checklist items are satisfied or missing, (3) clear reasoning for the score.>"
+  "cc_agenda_set": <0 or 1>
 }
 ```
 
@@ -281,8 +279,6 @@ Before finalizing your score, verify:
 2. ☐ Did the doctor ALSO invite additional concerns, negotiate priorities, or frame the agenda?
 3. ☐ Did agenda-setting happen EARLY (before detailed symptom exploration)?
 4. ☐ Am I distinguishing between symptom screening and true agenda-setting?
-5. ☐ Does my rationale cite specific evidence from the transcript?
-6. ☐ Does my rationale state which checklist items are satisfied or missing?
 
 ---
 
@@ -292,5 +288,4 @@ Before finalizing your score, verify:
 - **Timing matters** — agenda-setting happens early, not at the end
 - **Concerns ≠ Symptoms** — asking about other symptoms is not the same as inviting other concerns
 - **Function over form** — "anything else bugging you?" counts just as much as formal phrasing
-- **Be evidence-based** — cite what you actually see in the transcript
 """
