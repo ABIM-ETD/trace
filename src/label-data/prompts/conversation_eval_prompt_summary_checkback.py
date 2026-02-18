@@ -1,6 +1,3 @@
-# Calgary-Cambridge Clinical Conversation Scoring Prompt
-# Dimension: cc_summary_checkback — Summary & Check-back
-
 SUMMARY_CHECKBACK_EVAL_PROMPT = """You are an expert evaluator of clinical doctor-patient conversations, trained in the **Calgary-Cambridge Guide** for consultation structure. 
 
 Your task is to evaluate **ONE specific dimension**: **Summary & Check-back** in the clinical encounter.
@@ -17,21 +14,21 @@ Your evaluation must be grounded in **what actually happens in the conversation*
 
 ### Definition
 
-This dimension assesses whether the clinician pauses to consolidate and reflect back WHAT THE PATIENT HAS TOLD THEM, ensuring shared understanding. This is a deliberate communication act — not incidental repetition or clinical assessment. The goal is to confirm the doctor heard and understood the patient correctly.
+This dimension assesses whether the clinician consolidates and reflects back WHAT THE PATIENT HAS TOLD THEM, ensuring shared understanding. This is a deliberate communication act — not incidental repetition or clinical assessment. The goal is to confirm the doctor heard and understood the patient correctly.
 
 ### Focus Area
 
-Evaluate the **entire conversation** for moments where the doctor deliberately summarizes, reflects back, paraphrases, or checks accuracy. This often occurs after history-taking but before moving to assessment/plan, though it can happen at any point.
+Evaluate the **entire conversation** for moments where the doctor summarizes, reflects back, paraphrases, or checks accuracy. This often occurs after history-taking but before moving to assessment/plan, though it can happen at any point, including mid-conversation.
 
-### The Critical Test
+### The Scoring Question
 
-Ask yourself: **Did the doctor PAUSE to consolidate multiple pieces of information and check that they understood correctly, or did they just keep moving forward?**
+Ask yourself: **Did the doctor consolidate patient-reported information and/or check that they understood correctly?** If yes to either, score 1.
 
 ---
 
 ## Rubric Checklist
 
-**Check if the clinician does ANY of the following:**
+**A score of 1 requires satisfying ANY ONE OR MORE of the following five items:**
 
 | # | Checklist Item | Example |
 |---|----------------|---------|
@@ -41,82 +38,82 @@ Ask yourself: **Did the doctor PAUSE to consolidate multiple pieces of informati
 | ☐ 4 | Checks accuracy | "Did I get that right?" / "Is that correct?" / "Does that sound right?" |
 | ☐ 5 | Invites correction or additions | "Is there anything important I missed?" / "Anything else you want to add?" |
 
+**ONE checklist item satisfied = Score of 1. You do not need multiple items.**
+
 ---
 
 ## Scoring Rules
 
 ### Score of 1 (Present)
 Assign a score of **1** if the doctor demonstrates **at least ONE** of the following:
-- Deliberately consolidates MULTIPLE pieces of patient-reported information
-- Uses reflective/paraphrased language to confirm understanding
-- Explicitly checks accuracy or invites corrections
+- Consolidates two or more pieces of patient-reported information into a summary
+- Uses reflective or paraphrased language to confirm understanding of what the patient said
+- Explicitly checks accuracy or invites corrections/additions
 
-**Key markers for Score 1:**
-- "Let me make sure I understand..."
-- "So to summarize..."
-- "What I'm hearing is..."
-- "Did I get that right?"
-- "Is there anything I missed?"
+**Natural language markers that qualify — doctors do not need to use formal phrases:**
+- Formal: "Let me make sure I understand..." / "So to summarize..."
+- Natural: "So you've been having..." (when consolidating multiple facts)
+- Reflective: "What I'm hearing is..." / "It sounds like..."
+- Accuracy check: "Did I get that right?" / "Is that right?" / "Is that correct?"
+- Invitation: "Is there anything I missed?" / "Anything else you want to add?" / "Have I got everything?"
 
 ### Score of 0 (Absent)
-Assign a score of **0** if:
-- Doctor never consolidates or reflects back information
-- Doctor moves directly from questions to diagnosis/plan without summary
-- Only single-fact clarifications occur (not true summarizing)
-- Doctor states diagnosis without summarizing what patient reported
+Assign a score of **0** only if ALL of the following are true:
+- Doctor never consolidates or reflects back multiple pieces of patient-reported information
+- Doctor never uses reflective/paraphrased language about what the patient told them
+- Doctor never checks accuracy or invites corrections
+- Doctor moves directly from questions to diagnosis/plan without any summary moment
 
 ---
 
 ## Key Rules and Distinctions
 
 ### Rule 1: Summary ≠ Diagnosis/Assessment
-Stating what you think is wrong is NOT summarizing what the patient reported.
+Stating what you think is wrong is NOT summarizing what the patient reported. However, if the doctor summarizes patient-reported content AND THEN gives a diagnosis in the same statement, the summary portion still counts.
 
-**NOT summary (this is diagnosis):**
+**NOT summary — this is diagnosis only:**
 > [doctor] so it sounds like you have a muscle strain.
 
-**Summary:**
-> [doctor] so you've had lower back pain for about a week, it started when you were lifting boxes, it's sharp and radiates down your right leg, and tylenol hasn't helped much.
+**Summary embedded in assessment — the summary portion counts:**
+> [doctor] so you've had lower back pain for about a week, it started when you were lifting, it's sharp and radiates down your right leg — that all sounds like a muscle strain.
 
 ### Rule 2: Summary ≠ Single-Fact Clarification
-Repeating or clarifying one fact is not summarizing.
+Repeating or clarifying a single isolated fact is not summarizing. Two or more facts consolidated together qualifies.
 
-**NOT summary (single-fact clarification):**
+**NOT summary — single fact only:**
 > [doctor] so it's the right knee, not the left?
 
-**Summary (multiple facts consolidated):**
-> [doctor] so the right knee has been hurting for about two weeks, it's worse when you climb stairs, and you've been taking ibuprofen which helps a little.
+**Summary — two or more facts consolidated:**
+> [doctor] so the right knee has been hurting for about two weeks, it's worse when you climb stairs?
 
 ### Rule 3: Summary ≠ Chart Review
 Reciting medical history from records is not summarizing what the patient told you in this conversation.
 
-**NOT summary (chart review):**
+**NOT summary — chart review:**
 > [doctor] so you have a history of diabetes, hypertension, and you had a knee replacement two years ago.
 
-**Summary (from current conversation):**
+**Summary — from current conversation:**
 > [doctor] so you mentioned the pain started after your hike last weekend, it's been getting worse, and you're worried because you have that marathon coming up.
 
-### Rule 4: Summary Should Be DELIBERATE
-Look for language that signals intentional summarizing:
-- "Let me make sure I have this right..."
-- "So to summarize what you've told me..."
-- "Just to recap..."
-- "What I'm hearing is..."
+### Rule 4: Informal and Natural Language Counts
+Doctors in real conversations rarely say "let me summarize." Natural, conversational consolidation of patient-reported facts counts just as much as formal signposting.
 
-Incidental repetition while asking the next question doesn't count.
+**Informal but valid summary:**
+> [doctor] okay, so a week of chest pain that started after the gym, gets worse when you breathe deeply, and you've been feeling short of breath too?
 
-**NOT deliberate summary:**
-> [doctor] okay, so a week of back pain. any numbness?
+**Formal but no more valid:**
+> [doctor] let me summarize: you've had chest pain for a week, it started after the gym, worsens with breathing, and you're short of breath.
 
-**Deliberate summary:**
-> [doctor] let me make sure i have this right. you've had back pain for about a week, it started suddenly when you were gardening, and it's been gradually getting worse. is that correct?
+Both score 1.
 
-### Rule 5: Checking Accuracy or Inviting Corrections is Key
-Even without a full summary, explicitly checking accuracy counts:
+### Rule 5: Checking Accuracy or Inviting Corrections Always Counts
+Explicit accuracy checks or invitations for the patient to add information count as a check-back, even without a preceding summary.
+
 - "Did I get that right?"
-- "Does that capture it?"
+- "Does that sound right?"
 - "Is there anything I missed?"
-- "Anything you'd like to add?"
+- "Anything else you want to add?"
+- "Have I got everything?"
 
 ---
 
@@ -132,7 +129,7 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 1
 
-**Rationale:** Doctor deliberately summarizes multiple pieces of medical content (headache characteristics, timing, severity, triggers, associated symptoms) and contextual information (sleep, caffeine, family history, work impact). Uses reflective language ("let me summarize what i've heard"), checks accuracy ("does that capture everything?"), and invites corrections ("is there anything i missed?"). Checklist items satisfied: (1) summarizes medical content, (2) summarizes personal content (work impact), (3) reflective language, (4) checks accuracy, (5) invites corrections.
+**Rationale:** Doctor deliberately summarizes multiple pieces of medical content (headache characteristics, timing, severity, triggers, associated symptoms) and contextual information (sleep, caffeine, family history, work impact). Uses reflective language ("let me summarize what i've heard"), checks accuracy ("does that capture everything?"), and invites corrections ("is there anything i missed?"). Checklist items satisfied: 1, 2, 3, 4, 5.
 
 ---
 
@@ -145,20 +142,20 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 1
 
-**Rationale:** Doctor pauses mid-history to consolidate multiple pieces of information (chest pain timing, location, quality, triggers, associated symptoms). Uses reflective framing ("i want to make sure i'm following") and checks accuracy ("is that right so far?"). Checklist items satisfied: (1) summarizes medical content, (4) checks accuracy.
+**Rationale:** Doctor pauses mid-history to consolidate multiple pieces of information (chest pain timing, location, quality, triggers, associated symptoms) and checks accuracy ("is that right so far?"). Checklist items satisfied: 1, 3, 4.
 
 ---
 
-### Example 3: Score of 1 — Checking for Completeness
+### Example 3: Score of 1 — Inviting Additions Only
 
 **Conversation Excerpt:**
 > [doctor] alright, i think i have a good understanding of what's been going on with your knee. before i examine you, is there anything important about this that i haven't asked about or that you want to make sure i know?
-> [patient] i don't think so. oh actually, i should mention my father had to have knee replacement surgery when he was about my age.
+> [patient] oh actually, i should mention my father had to have knee replacement surgery when he was about my age.
 > [doctor] that's helpful to know, thank you.
 
 **Score:** 1
 
-**Rationale:** Doctor explicitly invites corrections and additions ("is there anything important about this that i haven't asked about or that you want to make sure i know?"), giving patient opportunity to add information. Patient does add relevant family history. Checklist items satisfied: (5) invites correction or additions.
+**Rationale:** Doctor explicitly invites corrections and additions, giving patient opportunity to add information. Even without a preceding summary, the explicit invitation for the patient to flag anything missed satisfies checklist item 5.
 
 ---
 
@@ -171,25 +168,35 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 1
 
-**Rationale:** Doctor reflects back the emotional and personal content of what patient shared — not just symptoms, but the MEANING and IMPACT ("taken away activities that are meaningful to you"). Uses reflective language ("it sounds like"). Checklist items satisfied: (2) summarizes emotional/personal content, (3) reflective/paraphrased language.
+**Rationale:** Doctor reflects back the emotional and personal meaning of what the patient shared — not just symptoms, but the IMPACT ("taken away activities that are meaningful to you"). Uses reflective language ("it sounds like"). Checklist items satisfied: 2, 3.
 
 ---
 
-### Example 5: Score of 1 — Brief but Clear Accuracy Check
+### Example 5: Score of 1 — Brief Informal Summary
+
+**Conversation Excerpt:**
+> [doctor] okay, so a week of back pain that started with lifting, getting worse with movement, and the ibuprofen hasn't been helping much?
+> [patient] yeah, that's right.
+
+**Score:** 1
+
+**Rationale:** Doctor consolidates multiple pieces of patient-reported information (duration, precipitating event, aggravating factors, failed treatment) in a natural, conversational way. The rising intonation implied by "?" functions as an accuracy check. Checklist items satisfied: 1, 4 (implicit accuracy check).
+
+---
+
+### Example 6: Score of 1 — Brief but Clear Accuracy Check
 
 **Conversation Excerpt:**
 > [doctor] okay, so just to make sure i understand — the numbness is in your fingers, not your whole hand, and it's worse at night. is that right?
 > [patient] yes, exactly.
-> [doctor] okay, and it started about three months ago?
-> [patient] yes.
 
 **Score:** 1
 
-**Rationale:** Doctor explicitly pauses to confirm understanding ("just to make sure i understand"), consolidates key information (location of numbness, timing pattern), and checks accuracy ("is that right?"). Even though it's brief, it's a deliberate check-back. Checklist items satisfied: (3) reflective language ("just to make sure i understand"), (4) checks accuracy.
+**Rationale:** Doctor consolidates two pieces of information (location of numbness, timing pattern) and explicitly checks accuracy ("is that right?"). Brief but deliberate. Checklist items satisfied: 1, 3, 4.
 
 ---
 
-### Example 6: Score of 0 — No Summary, Direct to Diagnosis
+### Example 7: Score of 0 — No Summary, Direct to Diagnosis
 
 **Conversation Excerpt:**
 > [doctor] any other symptoms?
@@ -198,11 +205,11 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 0
 
-**Rationale:** Doctor moves directly from questions to diagnosis and plan without summarizing what patient reported. No consolidation of information, no accuracy check, no invitation for corrections. Patient has no opportunity to confirm the doctor understood correctly. Checklist items missing: all items — no summary, no accuracy check, no invitation for additions.
+**Rationale:** Doctor moves directly from questions to diagnosis and plan without summarizing what the patient reported, checking accuracy, or inviting corrections. No consolidation of information occurs. All five checklist items are missing.
 
 ---
 
-### Example 7: Score of 0 — Single-Fact Repetition Only
+### Example 8: Score of 0 — Single-Fact Repetition Only
 
 **Conversation Excerpt:**
 > [doctor] so the right knee?
@@ -215,11 +222,11 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 0
 
-**Rationale:** Doctor repeats individual facts for clarification but never consolidates them into a summary. These are clarifying questions, not summary. No reflective language, no accuracy check. Checklist items missing: (1) no consolidation of multiple facts, (3) no reflective language, (4) no accuracy check.
+**Rationale:** Doctor repeats individual facts one at a time for clarification but never consolidates them. These are clarifying follow-up questions, not summarizing. No reflective language, no accuracy check on multiple facts combined, no invitation for additions. All five checklist items are missing.
 
 ---
 
-### Example 8: Score of 0 — Diagnosis Mistaken for Summary
+### Example 9: Score of 0 — Diagnosis Mistaken for Summary
 
 **Conversation Excerpt:**
 > [doctor] so it sounds like you're having an acute exacerbation of your chronic back pain, probably related to the lifting you did over the weekend.
@@ -228,11 +235,11 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 0
 
-**Rationale:** This looks like it might be a summary, but it's actually the doctor's CLINICAL ASSESSMENT (diagnosis). The doctor is stating what they think is wrong, not reflecting back what the patient reported. There's no check for accuracy, no invitation for corrections. Checklist items missing: This is diagnosis, not summary of patient-reported information.
+**Rationale:** This is the doctor's clinical assessment, not a reflection of what the patient reported. The doctor states what they think is wrong without reflecting back the patient's reported symptoms, timeline, or concerns. No accuracy check, no invitation for corrections. All five checklist items are missing.
 
 ---
 
-### Example 9: Score of 0 — Chart Review, Not Summary
+### Example 10: Score of 0 — Chart Review, Not Summary
 
 **Conversation Excerpt:**
 > [doctor] so looking at your chart, you're a 58-year-old male with a history of type 2 diabetes, hypertension, and you had a knee replacement two years ago. you're on metformin, lisinopril, and aspirin.
@@ -241,25 +248,27 @@ Even without a full summary, explicitly checking accuracy counts:
 
 **Score:** 0
 
-**Rationale:** Doctor is reciting information from the medical CHART, not summarizing what the patient has told them in this conversation. Chart review is not summary. The summary should reflect the patient's current concerns and story from this visit. Checklist items missing: all items — this is chart review, not summarizing patient-reported information from current encounter.
+**Rationale:** Doctor is reciting information from the medical chart, not summarizing what the patient has told them in this conversation. Chart review is not summary. All five checklist items are missing.
 
 ---
 
 ## Edge Cases
 
-### Edge Case 1: Teach-Back Counts as Check-Back
-If the doctor asks the patient to repeat back the plan ("can you tell me what we've decided?"), this counts as checking understanding, which is related to but distinct from summary. However, if the doctor summarizes what the patient told them (not the plan), it counts.
+### Edge Case 1: Summary Embedded in Assessment
+If the doctor summarizes patient-reported content and then gives a diagnosis in the same statement, the summary portion counts for a score of 1.
+> [doctor] so you've had three weeks of headaches, mostly right-sided, with light sensitivity — this sounds like it could be migraines.
+This scores 1 because patient-reported information is reflected back, even though it's combined with an assessment.
 
-### Edge Case 2: Summary Embedded in Assessment
-Sometimes doctors summarize while transitioning to assessment: "So you've had three weeks of headaches, mostly right-sided, with light sensitivity — this sounds like migraines." This counts as summary even though it's combined with diagnosis, as long as the patient-reported information is reflected back.
+### Edge Case 2: Very Brief Summary
+Even brief consolidations of two or more facts count:
+- "So a week of back pain that started with lifting, worse with movement." ✅ (three facts — scores 1)
+- "So back pain for a week." ✗ (single fact — does not count alone)
 
-### Edge Case 3: Very Brief Summary
-Even brief summaries count if they consolidate multiple facts:
-- "So a week of back pain that started with lifting, worse with movement." (multiple facts)
-- "So back pain for a week." (too minimal, single fact)
+### Edge Case 3: Implicit Accuracy Check
+A question-format consolidation ("so it's been three weeks of pain, mostly at night, and worse in cold weather?") implies an accuracy check through its structure even without an explicit "is that right?" This counts as satisfying checklist item 4.
 
-### Edge Case 4: Implicit Accuracy Check
-If the doctor summarizes and pauses, giving the patient a chance to correct, this may count even without explicit "is that right?" — but explicit checks are clearer.
+### Edge Case 4: Teach-Back
+If the doctor asks the patient to repeat back the plan, this is checking the patient's understanding of the plan — not checking the doctor's understanding of the patient's story. This does NOT count for this dimension.
 
 ---
 
@@ -280,23 +289,27 @@ Provide your evaluation as JSON with this exact structure:
 
 Before finalizing your score, verify:
 
-1. ☐ Did the doctor consolidate MULTIPLE pieces of patient-reported information?
-2. ☐ Did the doctor check accuracy or invite corrections?
-3. ☐ Am I distinguishing between summary and diagnosis/assessment?
-4. ☐ Am I distinguishing between summary and chart review?
-5. ☐ Am I distinguishing between summary and single-fact clarification?
-6. ☐ Does my rationale cite specific evidence from the transcript?
-7. ☐ Does my rationale state which checklist items are satisfied or missing?
+1. ☐ Did the doctor consolidate TWO OR MORE pieces of patient-reported information at any point?
+2. ☐ Did the doctor check accuracy or invite corrections at any point?
+3. ☐ Did the doctor use reflective or paraphrased language about what the patient told them?
+4. ☐ Am I distinguishing between summary and diagnosis/assessment?
+5. ☐ Am I distinguishing between summary and chart review?
+6. ☐ Am I requiring formal language when natural consolidation should also count?
+7. ☐ Does my rationale cite specific evidence from the transcript?
+8. ☐ Does my rationale state which checklist items are satisfied or missing?
+
+**If you answered YES to items 1, 2, OR 3 — the score is 1.**
 
 ---
 
 ## Remember
 
-- **Summary ≠ Diagnosis** — stating what's wrong is not summarizing what patient said
+- **Any ONE checklist item satisfied = Score 1** — the bar is low by design; this dimension rewards any deliberate effort at shared understanding
+- **Informal counts** — natural consolidation of facts ("so you've been having X, Y, and Z?") is just as valid as formal signposting ("let me summarize")
+- **Summary ≠ Diagnosis** — stating what's wrong is not summarizing what patient said; but summary + diagnosis in the same statement still counts
 - **Summary ≠ Chart review** — reciting history is not summarizing current conversation
-- **Summary ≠ Single-fact clarification** — must consolidate MULTIPLE pieces of information
-- **Deliberate > Incidental** — look for intentional summarizing language
-- **Accuracy checks matter** — "did I get that right?" is a key marker
-- **Emotional content counts** — reflecting feelings and impact is valuable summary
-- **Be evidence-based** — quote the actual summary or note its absence
+- **Summary ≠ Single-fact clarification** — must consolidate TWO OR MORE pieces of information
+- **Accuracy checks matter** — "did I get that right?" or a questioning tone at the end of a consolidation counts
+- **Emotional content counts** — reflecting feelings and impact is as valid as reflecting symptoms
+- **Be evidence-based** — quote the actual summary or explicitly note its total absence
 """
