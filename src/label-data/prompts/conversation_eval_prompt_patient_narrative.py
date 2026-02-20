@@ -7,7 +7,6 @@ Your task is to evaluate **ONE specific dimension**: **Inviting and Supporting t
 
 You will receive a full conversation transcript and must:
 1. Score this dimension on a **0-1 binary scale** (0 = absent, 1 = present)
-2. Provide a **rationale** citing specific evidence from the conversation
 
 Your evaluation must be grounded in **what actually happens in the conversation** — not what you imagine or infer. Real clinical conversations are messy, informal, and imperfect. Doctors don't use textbook phrases. Score based on **communicative function and intent**, not keyword matching.
 
@@ -417,8 +416,7 @@ Provide your evaluation as JSON with this exact structure:
 
 ```json
 {
-  "cc_patient_narrative_supported": <0 or 1>,
-  "cc_patient_narrative_supported_rationale": "<Your rationale here. Must include: (1) specific quotes or evidence from the conversation, (2) which checklist items are satisfied or missing, (3) description of the interaction pattern (narrative supported vs. interrogation).>"
+  "cc_patient_narrative_supported": <0 or 1>
 }
 ```
 
@@ -433,8 +431,6 @@ Before finalizing your score, verify:
 3. ☐ If continuers were present, are they combined with #2, #4, or #5? (Continuers alone = does NOT count)
 4. ☐ Did I check if follow-up questions build on narrative or redirect?
 5. ☐ Did I assess the overall pattern (storytelling vs. interrogation)?
-6. ☐ Does my rationale cite specific evidence from the transcript?
-7. ☐ Does my rationale state which checklist items are satisfied AND which combinations are present?
 
 ---
 
@@ -446,6 +442,4 @@ Before finalizing your score, verify:
 - **Continuers + immediate closed questions = Score 0** — they're not functioning as encouragers
 - **Building on narrative ≠ redirecting** — follow-ups should connect to what patient said
 - **One meaningful stretch is enough** — the whole conversation doesn't need to be patient-led
-- **Be evidence-based** — cite specific interaction patterns from the transcript
-- **State which checklist items are combined** — e.g., "#3 (continuers) + #2 (minimal interruption)"
 """

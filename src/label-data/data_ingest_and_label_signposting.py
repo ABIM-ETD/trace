@@ -76,8 +76,7 @@ Please provide your evaluation as JSON only, with no additional text."""
             raise ValueError(f"Column conversation not found. Available columns: {df.columns.tolist()}")
 
         categories = [
-        "cc_structure_signposting",
-        "cc_structure_signposting_rationale"
+        "cc_structure_signposting"
         ]
 
         for cat in categories:
@@ -109,8 +108,8 @@ Please provide your evaluation as JSON only, with no additional text."""
 if __name__=="__main__":
 
     labeldata = DataLabel(
-    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//labeled_conversations_first20.csv",
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first_20_signposting.csv",
+    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//ABIM_BehaviorAnalysis_medical_conversations.csv",
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_signposting_final.csv",
     model="llama3.3:70b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=STRUCTURE_SIGNPOSTING_EVAL_PROMPT

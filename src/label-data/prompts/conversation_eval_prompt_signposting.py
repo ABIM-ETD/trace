@@ -7,7 +7,7 @@ Your task is to evaluate **ONE specific dimension**: **Structured Exploration wi
 
 You will receive a full conversation transcript and must:
 1. Score this dimension on a **0-1 binary scale** (0 = absent, 1 = present)
-2. Provide a **rationale** citing specific evidence from the conversation
+
 
 Your evaluation must be grounded in **what actually happens in the conversation** — not what you imagine or infer. Real clinical conversations are messy, informal, and imperfect. Doctors don't use textbook phrases. Score based on **communicative function and intent**, not keyword matching.
 
@@ -277,8 +277,7 @@ Provide your evaluation as JSON with this exact structure:
 
 ```json
 {
-  "cc_structure_signposting": <0 or 1>,
-  "cc_structure_signposting_rationale": "<Your rationale here. Must include: (1) specific quotes showing signposting (or noting its absence), (2) which checklist items are satisfied or missing, (3) assessment of whether structure was explicitly communicated.>"
+  "cc_structure_signposting": <0 or 1>
 }
 ```
 
@@ -292,8 +291,6 @@ Before finalizing your score, verify:
 2. ☐ Did I distinguish between logical flow and actual signposting?
 3. ☐ Did I check for any transitions, topic announcements, or sequential language?
 4. ☐ Did I consider signposting for exam, assessment, or plan phases (not just history)?
-5. ☐ Does my rationale cite specific quotes from the transcript?
-6. ☐ Does my rationale state which checklist items are satisfied or missing?
 
 ---
 
@@ -304,5 +301,4 @@ Before finalizing your score, verify:
 - **Clarifying questions are NOT signposts** — "which knee?" is clarification
 - **One clear instance is enough** — don't need signposting throughout
 - **Any announced transition counts** — history, exam, assessment, plan
-- **Be evidence-based** — quote the actual signposting language or note its absence
 """

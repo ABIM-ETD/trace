@@ -61,7 +61,7 @@ Please provide your evaluation as JSON only, with no additional text."""
         format='json',
         options={
             'temperature': 0,  # Low temp for consistency
-            'num_ctx': 12000
+            'num_ctx': 16000
         }
         )
 
@@ -76,9 +76,8 @@ Please provide your evaluation as JSON only, with no additional text."""
             raise ValueError(f"Column conversation not found. Available columns: {df.columns.tolist()}")
         
         categories = [
-        "cc_patient_narrative_supported",
-        "cc_patient_narrative_supported_rationale"
-    ]
+        "cc_patient_narrative_supported"
+                ]
     
         for cat in categories:
             df[cat] = None
@@ -109,8 +108,8 @@ Please provide your evaluation as JSON only, with no additional text."""
 if __name__=="__main__":
 
     labeldata = DataLabel(
-    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//AnalysisABIM_BehaviorConvos.csv",  
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first20_patient_narrative_llama.csv",
+    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//ABIM_BehaviorAnalysis_medical_conversations.csv",  
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_patient_narrative_final.csv",
     model="llama3.3:70b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=PATIENT_NARRATIVE_EVAL_PROMPT
