@@ -129,6 +129,14 @@ A question-format consolidation of two or more facts implies an accuracy check t
 **This counts as BOTH summary (item 1) AND accuracy check (item 4):**
 > [doctor] so it's been three weeks of pain, mostly at night, and worse in cold weather?
 
+### Rule 4: "Anything Else?" is a Valid Check-back
+If the doctor asks "Anything else?", "Any other symptoms?", or "Anything you wanted to discuss that I haven't asked about?", this counts as **Checklist Item 5**. It is a functional invitation for the patient to provide more information. Even if brief, it is an invitation to add/correct.
+
+### Rule 5: Summary ≠ Diagnosis
+* **Diagnosis (Score 0):** "It's likely just a virus, so we'll wait and see." (This is the doctor's conclusion).
+* **Summary (Score 1):** "Since you've had the cough for two weeks and it's worse at night, it sounds like it could be a virus." (This reflects the patient's reported symptoms *before* the diagnosis).
+* **Test:** Does the sentence contain **Patient-Derived Data** (symptoms, timing, triggers) or only **Doctor-Derived Data** (diagnosis, plan, exam)?
+
 ### Rule 4: Summary Embedded in Assessment STILL Counts
 If the doctor summarizes patient-reported content and then gives a diagnosis in the SAME statement, the summary portion counts. Look for patient-reported facts (symptoms, timeline, triggers) being reflected back even if a diagnosis label follows.
 
