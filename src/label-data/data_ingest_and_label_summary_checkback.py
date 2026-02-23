@@ -110,7 +110,7 @@ if __name__=="__main__":
 
     labeldata = DataLabel(
     path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//AnalysisABIM_BehaviorConvos.csv",
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first_20_summary_checkback.csv",
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first_20_summary_checkback_qwen.csv",
     model="qwen2.5:32b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=SUMMARY_CHECKBACK_EVAL_PROMPT
