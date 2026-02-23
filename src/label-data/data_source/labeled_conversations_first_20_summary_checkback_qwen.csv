@@ -54,7 +54,7 @@ id,conversation,source,dataset_name,data_type,word_count,source_encoded,cc_summa
 [patient] that might help me remember better .
 [doctor] all right . that sounds good . all right , well , it's good to see you .
 [patient] good seeing you too .
-[doctor] hey , dragon , finalize the note .",ACI,ACI-Bench,Simulated,1656,0,1,"The doctor asks 'do you have any questions?' at the end of the conversation (twice), which serves as an invitation for corrections or additions from the patient, satisfying checklist item 5. This gives the patient a chance to flag anything that was missed or not covered."
+[doctor] hey , dragon , finalize the note .",ACI,ACI-Bench,Simulated,1656,0,1,"The doctor asks 'do you have any questions?' at the end of the conversation (twice), which satisfies checklist item 5 by giving the patient an opportunity to add or correct anything that was not covered. This is a valid check-back moment."
 2,"[doctor] hi , andrew , how are you ?
 [patient] hi . good to see you .
 [doctor] it's good to see you as well . so i know that the nurse told you about dax . i'd like to tell dax a little bit about you .
@@ -139,7 +139,7 @@ id,conversation,source,dataset_name,data_type,word_count,source_encoded,cc_summa
 [patient] you got it .
 [doctor] you have any questions ?
 [patient] not at this point .
-[doctor] okay . hey , dragon , finalize the note .",ACI,ACI-Bench,Simulated,1367,0,1,"The doctor asks 'any other symptoms i might have missed?' which is a clear invitation for additions or corrections from the patient (checklist item 5). This gives the patient an opportunity to add any information that was not covered. The patient responds with 'no,' indicating they feel everything has been addressed."
+[doctor] okay . hey , dragon , finalize the note .",ACI,ACI-Bench,Simulated,1367,0,1,"The doctor asks 'any other symptoms i might have missed?' which is a clear invitation for additions or corrections from the patient (checklist item 5). This gives the patient an opportunity to add any information that was not covered, satisfying the criteria for summary and check-back."
 3,"[doctor] hi , john . how are you ?
 [patient] hey . well , relatively speaking , okay . good to see you .
 [doctor] good to see you as well . so i know the nurse told you about dax . i'm gon na tell dax a little bit about you .
@@ -192,7 +192,7 @@ id,conversation,source,dataset_name,data_type,word_count,source_encoded,cc_summa
 [patient] you got it .
 [doctor] take care .
 [patient] thank you .
-[doctor] hey ... hey , dragon ? finalize the note .",ACI,ACI-Bench,Simulated,1317,0,1,"The doctor asks 'any other symptoms? you know, muscle aches, chest pain... uh, body aches, anything like that?' which satisfies checklist item 5 by giving the patient an opportunity to add or correct any information. This is a valid check-back moment."
+[doctor] hey ... hey , dragon ? finalize the note .",ACI,ACI-Bench,Simulated,1317,0,1,"The doctor asks 'any other symptoms? you know, muscle aches, chest pain... uh, body aches, anything like that?' This question satisfies checklist item 5 as it gives the patient an opportunity to add or correct any information not yet covered. Additionally, earlier in the conversation, the doctor consolidates multiple patient-reported facts: 'okay . all right . um , so let- let's talk a little bit about your ... your migraines . how are you doing with those ? i know we started you on the imitrex a couple months ago.' This statement reflects back the patient's condition and treatment, satisfying checklist item 1."
 4,"[doctor] hi , james , how are you ?
 [patient] hey , good to see you .
 [doctor] it's good to see you , too . so , i know the nurse told you about dax .
@@ -289,7 +289,7 @@ id,conversation,source,dataset_name,data_type,word_count,source_encoded,cc_summa
 [patient] that's fine .
 [doctor] um , any questions ?
 [patient] not at this point .
-[doctor] okay . hey , dragon , finalize the note .",ACI,ACI-Bench,Simulated,1546,0,1,"The doctor asks 'any other symptoms? i know we went through a lot.' This is an invitation for additions (checklist item 5), giving the patient an opportunity to add or correct any information. Additionally, towards the end of the conversation, the doctor asks 'um , any questions?' which also serves as an implicit check-back mechanism."
+[doctor] okay . hey , dragon , finalize the note .",ACI,ACI-Bench,Simulated,1546,0,1,"The doctor asks 'any other symptoms? i know we went through a lot.' This is an invitation for additions (checklist item 5), giving the patient an opportunity to add or correct any information. Additionally, towards the end of the conversation, the doctor asks 'um , any questions?' which also serves as an open-ended check-back moment."
 5,"[doctor] hey , ms. hill . nice to see you .
 [patient] hi , dr. james , good to see you .
 [doctor] hey , dragon , i'm seeing ms. hill . she's a 41-year-old female , and what brings you in today ?
@@ -328,7 +328,7 @@ id,conversation,source,dataset_name,data_type,word_count,source_encoded,cc_summa
 [doctor] you take digoxin .
 all right . any other questions for me ?
 [patient] no , that's it . thank you .
-[doctor] you're welcome . hey , dragon , go ahead and finalize the recording , and , uh , come with me . we'll get you checked out .",ACI,ACI-Bench,Simulated,628,0,1,"The doctor provided a multi-fact consolidation when they said 'so four days of right middle finger pain- after a motor vehicle accident.' This reflects back multiple patient-reported facts (duration and cause) and passes the Patient-Facts Test. Additionally, the doctor asked 'any questions for me?' which serves as an invitation for corrections/additions."
+[doctor] you're welcome . hey , dragon , go ahead and finalize the recording , and , uh , come with me . we'll get you checked out .",ACI,ACI-Bench,Simulated,628,0,1,"The doctor provided a multi-fact consolidation when they said 'so four days of right middle finger pain- after a motor vehicle accident.' This reflects multiple patient-reported facts (duration, location of pain, context of injury) and passes the Patient-Facts Test. Additionally, the doctor asked 'any questions for me?' which can be interpreted as an invitation for corrections or additions."
 MSK0001,"[doctor] and what brings you to the emergency department today?
 [patient] low back pain.
 [doctor] ok, and where exactly is uh is the back pain?
@@ -423,7 +423,7 @@ MSK0001,"[doctor] and what brings you to the emergency department today?
 [patient] uh yes, i have, um um two women over the past year.
 [doctor] ok, and um do you use any kind of protection?
 [patient] yes, always use uh condoms.
-[doctor] ok. alright, so now i'm just going to get the patient's vitals.",MSK,Musculoskeletal Cases,Simulated,1135,1,0,"The conversation does not include any instance where the doctor consolidates or reflects back multiple patient-reported facts, checks for accuracy, or explicitly invites the patient to add anything that might have been missed. The closest line is 'ok, alright, i just have a few more questions for you.' which does not serve as a summary or check-back function."
+[doctor] ok. alright, so now i'm just going to get the patient's vitals.",MSK,Musculoskeletal Cases,Simulated,1135,1,0,"The conversation does not include any instance where the doctor consolidates or reflects back multiple patient-reported facts, checks for accuracy, or explicitly invites the patient to add anything that might have been missed. The closest line is when the doctor transitions into taking vitals but there is no summary or check-back present in this transition."
 MSK0003,"[patient] my back, it just really hurts. i feel really stiff in the morning and um yeah, it's just been going on for a few months now.
 [doctor] ok, so for a few months, stiffness in the morning. so your back hurts, where exactly would you say it hurts?
 [patient] it kinda hurts all over. i can't really pinpoint any specific locations that hurts most, kind of hurts like all down my my back.
@@ -598,7 +598,7 @@ MSK0004,"[doctor] what brings in here today?
 [patient] i can, yeah, just for short periods of time 'cause it's just 'cause of the pain, but i can walk on it.
 [doctor] ok, yeah, so definitely what we'll do is we might need to get like a proper physical examination done to make sure there is no fracture. most likely though, it seems that this may just be an ankle sprain uh, due to you inverting your ankle the other day. uhm, what we can do is usually we just immobilize the ankle and then recommend applying ice. you can take some nsaids like advil for pain to help you. and it should it should get better on its own, with some physiotherapy later on as well. however, if we find that on physical examination you are having significant pain on palpation or any kind of bony pain, we might also require you to get an x ray of the right foot and ankle, as well as just your lower leg. so yeah, we'll have you come come in in person and then go from there and see if you need an x ray.
 [patient] ok, that sounds good, thank you.
-[doctor] alright, take care bye.",MSK,Musculoskeletal Cases,Simulated,1178,1,0,"The conversation does not contain any instance where the doctor consolidates or reflects back multiple patient-reported facts, checks for accuracy, or explicitly invites the patient to add anything that might have been missed. The closest line is when the doctor says 'most likely though, it seems that this may just be an ankle sprain uh, due to you inverting your ankle the other day,' but applying the Patient-Facts Test strips away the diagnosis and leaves only a single fact ('inverting your ankle'). This does not meet the criteria for summary or check-back."
+[doctor] alright, take care bye.",MSK,Musculoskeletal Cases,Simulated,1178,1,0,"The conversation does not contain any instance where the doctor consolidates or reflects back multiple patient-reported facts, checks for accuracy, or explicitly invites the patient to add anything that might have been missed. The closest line is when the doctor states 'most likely though, it seems that this may just be an ankle sprain uh, due to you inverting your ankle the other day,' but applying the Patient-Facts Test strips away the diagnosis and leaves only a single fact ('inverting your ankle'). This does not satisfy any of the checklist items for Summary & Check-back."
 MSK0005,"[doctor] what brings you in?
 [patient] hi, i've i've had this pain on the outside of my uh right elbow now it's it i first started knowing, noticing it several months ago, but recently it's just been more painful.
 [doctor] ok, so you said several months ago. um did anything happen several months ago? was there any sort of trigger, trauma, anything like that to that area?
@@ -717,7 +717,7 @@ MSK0005,"[doctor] what brings you in?
 [patient] uh no, i was just wondering what this pain could be on my, in my elbow.
 [doctor] yeah, so right now it seems like you may have a case of something called um lateral epicondylitis. so, it's also known as uh tennis elbow, um and there are a lot of things that could kind of predispose you to this, um so it could be like the repetitive strain at work, um and like continuous contraction of your wrist extensor muscle group there. um so for this we basically recommend um a couple of things to manage the pain. uh but first, like in terms of imaging, i don't think it is necessary because it doesn't seem like there was any trauma and i'm not too worried about any fractures. um so to help you treat this, um we recommend some activity modifications, so um at work not doing things that are too repetitive, especially if it's using those um extensor forearm muscles. um and then you can use some, use a compression sleeve as well, continue taking tylenol or nsaids for the pain and uh really important is physical therapy um to increase mobility and strength in that arm. uh and as well you can apply things like ice um to it for like the pain and swelling if you see any. uh, yeah, so it should resolve in about six months to two years at most, uh but normally it does um go away in a couple of months with some physical therapy and the compression and splints if you choose to do that. how does that sound?
 [patient] yeah, that that sounds um good, thank you.
-[doctor] yeah, no worries.",MSK,Musculoskeletal Cases,Simulated,1701,1,1,"The doctor asks 'i think those are all the questions that i had for you, um did you have any questions of your own for myself?' This is a valid invitation for additions (checklist item 5), giving the patient an opportunity to add or correct anything the doctor may have missed."
+[doctor] yeah, no worries.",MSK,Musculoskeletal Cases,Simulated,1701,1,1,"The doctor asks 'did you have any questions of your own for myself?' which is an invitation for the patient to add or correct anything the doctor may have missed (checklist item 5). This gives the patient a chance to bring up additional concerns, thus satisfying the check-back requirement."
 MSK0006,"[doctor] what brings you in?
 [patient] i i've had this, uh pain in the right buttock area, it's been really intense, and more recently i'm feeling it like radiate just down my right leg as well.
 [doctor] ok, and sorry when did you say it started?
@@ -968,7 +968,7 @@ RES0011,"[doctor] could you start with telling me what brought you in today?
 [patient] but that's the person that would check on me if i needed it.
 [doctor] ok, that's great. it sounds like you have some good support nearby. i'm sorry to hear about your wife. but i think that was all of the questions that i wanted to ask on the the history today. so next i we're gonna order some some lab work for sure to start with then and maybe we'll go from there. so we'll give you some fluids, and maybe some tylenol and we will see what the lab work shows.
 [patient] ok, thank you.
-[doctor] oh, you're welcome.",RES,Respiratory Cases,Simulated,1699,2,0,"The conversation does not contain any clear summary or check-back where the doctor consolidates patient-reported facts or reflects back what the patient has shared. The closest line is 'it sounds like you haven't been going to work or like anything like that because you have been so kind of tired and weak,' but this lacks consolidation of multiple patient-reported facts and does not reflect a broader summary of the patient's story. No invitation for corrections or additions was given by the doctor."
+[doctor] oh, you're welcome.",RES,Respiratory Cases,Simulated,1699,2,0,"The conversation does not contain a clear summary or check-back that consolidates patient-reported facts or reflects back the patient's experience. The closest line is 'it sounds like you haven't been going to work or like anything like that because you have been so kind of tired and weak,' but this lacks consolidation of multiple patient-reported facts and fails the Patient-Facts Test when stripped of its reflective language. There are no invitations for additions or corrections from the patient, nor any explicit accuracy checks."
 RES0012,"[doctor] what brings you in today?
 [patient] i can't, i can barely breathe for like 2 days now and i've been coughing and been having like a little bit of pain in my chest.
 [doctor] ok, the pain in your chest, uh can you point point out or can you describe the pain to me, is that sharp or is it dull?
@@ -1101,7 +1101,7 @@ RES0012,"[doctor] what brings you in today?
 [patient] it can do that?
 [doctor] yeah.
 [patient] ok, yeah.
-[doctor] yeah, ok, so i guess we will see you at our follow up and after all of these investigations are done.",RES,Respiratory Cases,Simulated,2033,2,1,"The doctor provides a summary that consolidates multiple patient-reported facts: 'yeah yeah it does sound like it from the timeline like you started coughing two days ago, and then the difficulty breathing or shortness of breath also two days ago and then the chest pain just seems like it's from you coughing a lot.' This statement reflects back specific details about the onset and progression of symptoms (coughing, shortness of breath, chest pain) as reported by the patient. The Patient-Facts Test confirms that after stripping away any diagnosis labels or clinical interpretations, patient-specific details remain."
+[doctor] yeah, ok, so i guess we will see you at our follow up and after all of these investigations are done.",RES,Respiratory Cases,Simulated,2033,2,1,"The doctor provides a summary that consolidates multiple patient-reported facts: 'yeah yeah it does sound like it from the timeline like you started coughing two days ago, and then the difficulty breathing or shortness of breath also two days ago and then the chest pain just seems like it's from you coughing a lot.' This statement reflects specific details about the onset and progression of symptoms (coughing, shortness of breath, chest pain) reported by the patient. The Patient-Facts Test confirms that after stripping away any diagnosis labels or clinical interpretations, patient-specific information remains."
 RES0013,"[patient] hi, i'm rob and i just feel like i can't catch my breath.
 [doctor] ok, how old are you rob?
 [patient] i'm i'm 50 i'm gonna be 50 soon.
@@ -1297,7 +1297,7 @@ RES0014,"[doctor] what brings you in today?
 [doctor] ok, sounds great. well, we'll see you soon then.
 [patient] alright, thank you.
 [doctor] take care.
-[patient] you too.",RES,Respiratory Cases,Simulated,1518,2,1,"The doctor asks 'is there anything that you wanted to discuss today that i missed?' which is a clear invitation for the patient to add or correct any information (checklist item 5). Additionally, towards the end of the conversation, the doctor consolidates multiple patient-reported facts: 'since your symptoms started three months ago when you moved into a flat with your friends, and it seems like this smoking and cold is triggering that' (multi-fact consolidation, checklist item 1)."
+[patient] you too.",RES,Respiratory Cases,Simulated,1518,2,1,"The doctor asks 'is there anything that you wanted to discuss today that i missed?' which is an explicit invitation for the patient to add or correct any information not yet covered, satisfying checklist item 5. Additionally, towards the end of the conversation, the doctor consolidates patient-reported facts: 'since your symptoms started three months ago when you moved into a flat with your friends, and it seems like this smoking and cold is triggering that', which passes the Patient-Facts Test by reflecting specific details from the patient's story."
 RES0015,"[doctor] what brings you in today?
 [patient] so i've been having just a worsening breathlessness. i've been also having a cough, and i think i might have also had a fever in the last couple weeks.
 [doctor] ok, um so the breathlessness started six weeks ago, correct?
@@ -1738,7 +1738,7 @@ A074,"[doctor] patient? how are you today? how you doing?
 [doctor] spring time.
 [patient] yeah. seems like i always just have to come to the doctor.
 [doctor] [REDACTED]. (doctor speaking to someone else) you're all set. thank you very much.
-[patient] well thank you. time is 11:13",VHA,Veterans Health Administration,REAL,2916,3,0,"The conversation does not contain any clear summary or check-back where the doctor consolidates patient-reported facts or reflects back what the patient shared. There are no instances of the doctor inviting corrections or additions from the patient to ensure accuracy of their understanding. The closest line is when the doctor asks 'any questions?' at the end, but this is a general question and does not specifically invite the patient to correct or add to the information gathered during the consultation."
+[patient] well thank you. time is 11:13",VHA,Veterans Health Administration,REAL,2916,3,0,"The conversation does not contain any clear summary or check-back where the doctor consolidates patient-reported facts or reflects back what the patient shared. There are no instances of the doctor inviting the patient to add anything that might have been missed, nor is there a reflective paraphrase or emotional reflection on the patient's experience. The closest line to a summary/check-back is when the doctor says 'so your main issue is your prostate,' but this does not consolidate multiple facts and fails the Patient-Facts Test as it lacks specific details from the patient's report."
 A227,"[doctor] patient. hi nice to meet you. how are you?
 [patient] i'm pretty good.
 [doctor] you got a note?
@@ -1935,7 +1935,7 @@ A227,"[doctor] patient. hi nice to meet you. how are you?
 [doctor] okay. take care patient.
 [patient] okay.
 [doctor] [REDACTED].
-[patient] okay.",VHA,Veterans Health Administration,REAL,2399,3,0,"The conversation lacks any clear summary or check-back where the doctor consolidates patient-reported facts or reflects back what the patient shared. The closest line is 'okay and then [REDACTED]. okay and then [REDACTED].' near the end, but it does not consolidate patient-reported details nor invite corrections/additions. No other lines in the conversation meet any of the checklist items for summary & check-back."
+[patient] okay.",VHA,Veterans Health Administration,REAL,2399,3,0,"The conversation lacks any clear summary or check-back where the doctor consolidates patient-reported facts or reflects back what the patient shared. The closest line is 'okay and then [REDACTED]. okay and then [REDACTED].' near the end, but it does not consolidate patient-reported details or invite corrections/additions. No formal or informal summary or reflective statements were found that meet the criteria."
 A251,"[doctor] patient. hi i'm doctor.
 [patient] doctor. please to meet you doctor.
 [doctor] nice to meet you.
@@ -3119,4 +3119,4 @@ A340,"[doctor] patient?
 [patient] thank you.
 [doctor] okay, uh-huh.
 [patient] alright. you have a good one.
-[doctor] you too.",VHA,Veterans Health Administration,REAL,2975,3,0,"The conversation lacks any clear summary or check-back where the doctor consolidates patient-reported facts or reflects back what the patient shared. There are no instances of multi-fact consolidation, emotional/personal reflection, reflective paraphrasing, accuracy checks, or invitations for corrections/additions. The closest line to a potential summary is 'so usually its just wax so we'll take a look inside them,' but this does not consolidate any specific patient-reported details and fails the Patient-Facts Test."
+[doctor] you too.",VHA,Veterans Health Administration,REAL,2975,3,0,"The conversation does not contain any clear instance where the doctor consolidates or reflects back patient-reported content in a way that satisfies the checklist items for Summary & Check-back. The closest line is when the doctor asks, 'did they give you anything at county for the vertigo?' but this question does not consolidate or reflect back patient-reported facts and does not serve as an invitation to add or correct information. No other lines meet the criteria for summarizing or checking back."
