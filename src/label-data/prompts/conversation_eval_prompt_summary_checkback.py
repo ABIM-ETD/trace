@@ -80,11 +80,33 @@ A score of 1 requires ANY ONE of these:
 4. ACCURACY CHECK: Doctor checks whether their understanding is correct — explicit ("did I get that right?") or implicit (multi-fact statement ending in "?" which invites confirmation).
    "So a week of back pain that started with lifting, getting worse, and ibuprofen isn't helping?"
 
-5. INVITATION FOR CORRECTIONS/ADDITIONS: Doctor gives the patient an open opportunity to flag anything missed.
+5. INVITATION FOR CORRECTIONS/ADDITIONS: Doctor gives the patient an open opportunity to flag anything missed, not yet covered, or still on their mind.
    "Is there anything you wanted to tell me that I haven't asked you about?"
    "Before I examine you, is there anything important I haven't asked about?"
+   "Is there anything I've missed?"
+   "Have I forgotten to ask about anything?"
+   "Anything else you wanted to discuss that I haven't covered?"
 
 ONE item satisfied = Score 1. You do not need multiple.
+
+### "Missing Information" Checks = Automatic Item 5
+
+Any doctor question that asks about information they may have MISSED, NOT ASKED ABOUT, FORGOTTEN, or NOT COVERED must ALWAYS be scored as 1.
+
+The logic: When a doctor asks "is there anything I missed?" or "anything I haven't asked about?", they are acknowledging that they have been gathering information and are now giving the patient a chance to fill gaps in the doctor's understanding. This IS check-back — the doctor is checking whether their picture of the patient's situation is complete.
+
+All of these are valid Item 5 triggers — score 1 immediately:
+- "is there anything I missed?"
+- "have I got everything?"
+- "anything I haven't asked you about?"
+- "is there anything you wanted to tell me that I haven't asked?"
+- "have I forgotten anything?"
+- "anything else you wanted to discuss that I haven't covered?"
+- "before I examine you, is there anything important I haven't asked about?"
+- "anything you wanted to mention that we haven't talked about?"
+- Any functionally equivalent phrasing — do NOT require exact wording. The intent is what matters: the doctor is opening the door for the patient to correct or complete the picture.
+
+Why this rule exists: In real clinical conversations, many doctors skip formal summaries but still pause and ask if they missed anything. That single moment IS check-back. It deserves a score of 1 even if no other summary behavior exists anywhere in the conversation.
 
 ---
 
@@ -162,7 +184,7 @@ Step 0: Identify where history-taking ends and assessment/exam/plan begins. This
 
 Step 1: In and around that zone, look for any doctor statement that consolidates 2+ patient-reported facts into a single statement. Apply the Patient-Facts Test to any candidate. Found a valid one? → Score 1.
 
-Step 2: Scan for any moment where the doctor checks accuracy ("is that right?", "correct?", multi-fact statement ending in "?") or invites the patient to add/correct ("anything I haven't asked?", "anything to add?"). Found one? → Score 1.
+Step 2: Scan for any moment where the doctor checks accuracy ("is that right?", "correct?", multi-fact statement ending in "?") or invites the patient to add/correct ("anything I haven't asked?", "anything to add?", "anything I missed?", "have I forgotten anything?"). Remember: ANY "missing information" question = automatic Score 1. Found one? → Score 1.
 
 Step 3: Scan for reflective language about what the patient said — "it sounds like...", "what I'm hearing is..." — where the content reflects the patient's experience, symptoms, or concerns (not just a diagnosis label). Found one? → Score 1.
 
@@ -188,6 +210,7 @@ Return your evaluation as JSON:
 - Did you identify the transition point in the conversation?
 - Did you apply the Patient-Facts Test to any candidate that includes a diagnosis?
 - Did you check for invitations/additions (checklist item 5) even if no summary exists?
+- Did you specifically scan for "missing information" questions (missed, not asked, forgotten, not covered)? These are ALWAYS Score 1.
 - If scoring 0, did you cite the closest line and explain why it fails?
 - Remember: informal, messy, natural language counts. Do not require textbook phrasing.
 """
