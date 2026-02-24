@@ -14,16 +14,16 @@ MLFLOW_TRACKING_URI = "./mlruns"
 EXPERIMENT_NAME = "multi_task_bert_calcam"
 
 RESULTS_DIRECTORY = './results/experiment'
-PRETRAINED_MODEL_NAME = "distilbert-base-uncased"
+PRETRAINED_MODEL_NAME = "bert-base-uncased"
 BERT_CONFIG = BertConfig.from_pretrained(PRETRAINED_MODEL_NAME)
-NUM_TRAIN_EPOCHS = 1
+NUM_TRAIN_EPOCHS = 5
 
 output_directory = RESULTS_DIRECTORY
 eval_strategy = 'epoch'  
-per_device_train_batch_size = 4
+per_device_train_batch_size = 8
 per_device_eval_batch_size = 4
 gradient_accumulation_steps = 2  
-learning_rate = 2e-5
+learning_rate = 3e-5
 weight_decay = 0.01
 max_grad_norm = 1
 num_train_epochs = NUM_TRAIN_EPOCHS
@@ -217,7 +217,7 @@ tokenizer = AutoTokenizer.from_pretrained(PRETRAINED_MODEL_NAME)
 
 data_collator = MultiTaskDataCollator(tokenizer)
 
-data_class = DataClass(data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations.csv', model_path=PRETRAINED_MODEL_NAME)
+data_class = DataClass(data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/merged_dataset.csv', model_path=PRETRAINED_MODEL_NAME)
 train_data, val_data, test_data = data_class.split_data()
 
 mlflow.log_param("train_size", len(train_data))
