@@ -27,11 +27,13 @@ class DataClass:
     def mapping_data(self):
        
         data = self.load_data()
+
+        cols_to_remove = ['conversation', 'dataset_name', '1']
         
         tokenized_data = data.map(
             self.tokenize,
             batched=True,
-            remove_columns=['conversation']  
+            remove_columns=cols_to_remove
         )
         
         return tokenized_data 

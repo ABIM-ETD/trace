@@ -220,6 +220,8 @@ data_collator = MultiTaskDataCollator(tokenizer)
 data_class = DataClass(data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/merged_dataset.csv', model_path=PRETRAINED_MODEL_NAME)
 train_data, val_data, test_data = data_class.split_data()
 
+
+
 mlflow.log_param("train_size", len(train_data))
 mlflow.log_param("val_size", len(val_data))
 mlflow.log_param("test_size", len(test_data))
