@@ -153,9 +153,9 @@ class MultiTaskDataCollator:
         for feature in features:
             batch['input_ids'].append(feature['input_ids'])
             batch['attention_mask'].append(feature['attention_mask'])  # FIX 5: Populate attention_mask
-            batch['calcam1_labels'].append(feature['cc_agenda_set'])
+            batch['calcam1_labels'].append(feature['cc_opening'])
             batch['calcam2_labels'].append(feature['cc_closing_next_steps'])
-            batch['calcam3_labels'].append(feature['cc_opening'])
+            batch['calcam3_labels'].append(feature['cc_agenda_set'])
             batch['calcam4_labels'].append(feature['cc_patient_narrative_supported'])
             batch['calcam5_labels'].append(feature['cc_structure_signposting'])
             batch['calcam6_labels'].append(feature['cc_summary_checkback'])
