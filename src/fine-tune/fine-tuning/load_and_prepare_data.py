@@ -21,7 +21,7 @@ class DataClass:
             examples['conversation'],
             padding='max_length',
             truncation=True,
-            max_length=512
+            max_length=4096
         )
     
     def mapping_data(self):
@@ -42,8 +42,8 @@ class DataClass:
         
         train_df = tokenized_data['train'].to_pandas()
         
-        train_df, temp_df = train_test_split(train_df, test_size=0.2, random_state=42)
-        val_df, test_df = train_test_split(temp_df, test_size=0.5, random_state=42)
+        train_df, temp_df = train_test_split(train_df, test_size=0.1, random_state=42,stratify=train_df['dataset_name'])
+        val_df, test_df = train_test_split(temp_df, test_size=0.111, random_state=42,stratify=temp_df['dataset_name'])
         
         train_data = Dataset.from_pandas(train_df, preserve_index=False)
         val_data = Dataset.from_pandas(val_df, preserve_index=False)

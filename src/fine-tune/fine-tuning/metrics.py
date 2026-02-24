@@ -30,4 +30,12 @@ def compute_metrics(eval_pred):
         'f1_calcam4': calcam4_metrics['f1'],
         'f1_calcam5': calcam5_metrics['f1'],
         'f1_calcam6': calcam6_metrics['f1'],
+        'f1_mean': np.mean([
+        calcam1_metrics['f1'],
+        calcam2_metrics['f1'],
+        calcam3_metrics['f1'],
+        calcam4_metrics['f1'],
+        calcam5_metrics['f1'],
+        calcam6_metrics['f1']
+    ])
     }
