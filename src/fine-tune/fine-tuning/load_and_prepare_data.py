@@ -21,7 +21,7 @@ class DataClass:
             examples['conversation'],
             padding='max_length',
             truncation=True,
-            max_length=4096
+            max_length=512
         )
     
     def mapping_data(self):

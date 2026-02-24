@@ -16,7 +16,7 @@ EXPERIMENT_NAME = "multi_task_bert_calcam"
 RESULTS_DIRECTORY = './results/experiment'
 PRETRAINED_MODEL_NAME = "bert-base-uncased"
 BERT_CONFIG = BertConfig.from_pretrained(PRETRAINED_MODEL_NAME)
-NUM_TRAIN_EPOCHS = 5
+NUM_TRAIN_EPOCHS = 10
 
 output_directory = RESULTS_DIRECTORY
 eval_strategy = 'epoch'  
@@ -28,7 +28,7 @@ weight_decay = 0.01
 max_grad_norm = 1
 num_train_epochs = NUM_TRAIN_EPOCHS
 lr_scheduler_type = 'linear'
-warmup_ratio = 0.05
+warmup_ratio = 0.1
 logging_strategy = 'epoch'
 save_strategy = 'epoch'
 save_total_limit = 1
@@ -140,27 +140,15 @@ class MultiTaskDataCollator:
     def __call__(self, features):
      
         batch = {
-            'input_ids': [],
-            'attention_mask': [],  
-            'calcam1_labels': [],
-            'calcam2_labels': [],
-            'calcam3_labels': [],
-            'calcam4_labels': [],
-            'calcam5_labels': [],
-            'calcam6_labels': []
+        'input_ids': torch.tensor([f['input_ids'] for f in features], dtype=torch.long),
+        'attention_mask': torch.tensor([f['attention_mask'] for f in features], dtype=torch.long),
+        'calcam1_labels': torch.tensor([f['cc_opening'] for f in features], dtype=torch.long),
+        'calcam2_labels': torch.tensor([f['cc_closing_next_steps'] for f in features], dtype=torch.long),
+        'calcam3_labels': torch.tensor([f['cc_agenda_set'] for f in features], dtype=torch.long),
+        'calcam4_labels': torch.tensor([f['cc_patient_narrative_supported'] for f in features], dtype=torch.long),
+        'calcam5_labels': torch.tensor([f['cc_structure_signposting'] for f in features], dtype=torch.long),
+        'calcam6_labels': torch.tensor([f['cc_summary_checkback'] for f in features], dtype=torch.long),
         }
-        
-        for feature in features:
-            batch['input_ids'].append(feature['input_ids'])
-            batch['attention_mask'].append(feature['attention_mask'])  # FIX 5: Populate attention_mask
-            batch['calcam1_labels'].append(feature['cc_opening'])
-            batch['calcam2_labels'].append(feature['cc_closing_next_steps'])
-            batch['calcam3_labels'].append(feature['cc_agenda_set'])
-            batch['calcam4_labels'].append(feature['cc_patient_narrative_supported'])
-            batch['calcam5_labels'].append(feature['cc_structure_signposting'])
-            batch['calcam6_labels'].append(feature['cc_summary_checkback'])
-        
-        batch = {k: torch.tensor(v) for k, v in batch.items()}
         
         return batch
 
@@ -217,10 +205,10 @@ tokenizer = AutoTokenizer.from_pretrained(PRETRAINED_MODEL_NAME)
 
 data_collator = MultiTaskDataCollator(tokenizer)
 
-data_class = DataClass(data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/merged_dataset.csv', model_path=PRETRAINED_MODEL_NAME)
+data_class = DataClass(data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/merged_dataset_clean.csv', model_path=PRETRAINED_MODEL_NAME)
 train_data, val_data, test_data = data_class.split_data()
 
-
+print(train_data.column_names)
 
 mlflow.log_param("train_size", len(train_data))
 mlflow.log_param("val_size", len(val_data))
