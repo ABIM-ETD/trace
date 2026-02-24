@@ -109,9 +109,9 @@ Please provide your evaluation as JSON only, with no additional text."""
 if __name__=="__main__":
 
     labeldata = DataLabel(
-    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//AnalysisABIM_BehaviorConvos.csv",
-    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_first_20_summary_checkback_llama.csv",
-    model="llama3.3:70b",
+    path_to_data="//workspace//intern-proj-abim//Intern-Project//src//label-data//data_source//ABIM_BehaviorAnalysis_medical_conversations.csv",
+    output_path="/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/labeled_conversations_summary_checkback_final.csv",
+    model="qwen2.5:72b",
     system_prompt=SYSTEM_PROMPT,
     conversation_eval_prompt=SUMMARY_CHECKBACK_EVAL_PROMPT
     )
