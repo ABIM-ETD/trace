@@ -24,10 +24,7 @@ class DataClass:
             max_length=512
         )
     
-    def mapping_data(self):
-       
-        data = self.load_data()
-
+    def mapping_data(self, data):
         cols_to_remove = ['conversation', 'dataset_name', '1']
         
         tokenized_data = data.map(
@@ -36,19 +33,38 @@ class DataClass:
             remove_columns=cols_to_remove
         )
         
-        return tokenized_data 
-    
+        return tokenized_data
+
     def split_data(self):
-      
-        tokenized_data = self.mapping_data()
+        data = self.load_data()
         
-        train_df = tokenized_data['train'].to_pandas()
+        df = data['train'].to_pandas()
         
-        train_df, temp_df = train_test_split(train_df, test_size=0.1, random_state=42)
-        val_df, test_df = train_test_split(temp_df, test_size=0.111, random_state=42)
+        df = df.sample(frac=1, random_state=42).reset_index(drop=True)
+        df = df[df['dataset_name'] != 'REAL']
+
+
+        print(df['dataset_name'].value_counts())
+        
+        train_df, temp_df = train_test_split(
+            df, 
+            test_size=0.2, 
+            random_state=42,
+            stratify=df['dataset_name']
+        )
+        val_df, test_df = train_test_split(
+            temp_df, 
+            test_size=0.5, 
+            random_state=42,
+            stratify=temp_df['dataset_name']
+        )
         
         train_data = Dataset.from_pandas(train_df, preserve_index=False)
         val_data = Dataset.from_pandas(val_df, preserve_index=False)
         test_data = Dataset.from_pandas(test_df, preserve_index=False)
-
+        
+        train_data = self.mapping_data(train_data)
+        val_data = self.mapping_data(val_data)
+        test_data = self.mapping_data(test_data)
+        
         return train_data, val_data, test_data

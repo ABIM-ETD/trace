@@ -42,6 +42,7 @@ label_smoothing_factor = 0
 report_to = 'none'
 gradient_checkpointing = False
 
+print(learning_rate)
 
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 mlflow.set_experiment(EXPERIMENT_NAME)
