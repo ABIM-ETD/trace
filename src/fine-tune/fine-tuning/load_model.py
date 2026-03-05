@@ -57,7 +57,7 @@ class MultiTaskBertClass(BertPreTrainedModel):
             loss4 = get_loss(CalCam4_logits, calcam4_labels, 3)
             loss5 = get_loss(CalCam5_logits, calcam5_labels, 4)
             loss6 = get_loss(CalCam6_logits, calcam6_labels, 5)
-            loss = loss1 + loss2 + loss3 + loss4 + loss5 + loss6
+            loss = (loss1 + loss2 + loss3 + loss4 + loss5 + loss6)/6
 
         return (
             loss,

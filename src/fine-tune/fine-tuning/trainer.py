@@ -10,6 +10,9 @@ import mlflow
 import mlflow.pytorch
 from datetime import datetime
 import os
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
 
 
 MLFLOW_TRACKING_URI = "./mlruns"
@@ -18,14 +21,14 @@ EXPERIMENT_NAME = "multi_task_bert_calcam"
 RESULTS_DIRECTORY = './results/experiment'
 PRETRAINED_MODEL_NAME = "bert-base-uncased"
 BERT_CONFIG = BertConfig.from_pretrained(PRETRAINED_MODEL_NAME)
-NUM_TRAIN_EPOCHS = 10
+NUM_TRAIN_EPOCHS = 15
 
 output_directory = RESULTS_DIRECTORY
 eval_strategy = 'epoch'
 per_device_train_batch_size = 8
 per_device_eval_batch_size = 4
 gradient_accumulation_steps = 2
-learning_rate = 3e-5
+learning_rate = 2e-5
 weight_decay = 0.01
 max_grad_norm = 1
 num_train_epochs = NUM_TRAIN_EPOCHS
@@ -42,12 +45,14 @@ label_smoothing_factor = 0
 report_to = 'none'
 gradient_checkpointing = False
 
+early_stop_callback = EarlyStoppingCallback(3)
+
 print(learning_rate)
 
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 mlflow.set_experiment(EXPERIMENT_NAME)
 
-mlflow.start_run(run_name=f"training_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
+mlflow.start_run(run_name=f"training_{learning_rate}_{num_train_epochs}_avg_loss")
 
 mlflow.log_params({
     'pretrained_model': PRETRAINED_MODEL_NAME,
@@ -169,7 +174,7 @@ data_collator = MultiTaskDataCollator(tokenizer)
 
 # 1. Load and split data FIRST
 data_class = DataClass(
-    data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/data_source/merged_dataset_clean.csv',
+    data_path='/workspace/intern-proj-abim/Intern-Project/src/label-data/calgary_data_files/merged_dataset_clean.csv',
     model_path=PRETRAINED_MODEL_NAME
 )
 train_data, val_data, test_data = data_class.split_data()
@@ -234,7 +239,7 @@ trainer = MultiTaskTrainer(
     eval_dataset=val_data,
     compute_metrics=compute_metrics,
     data_collator=data_collator,
-    callbacks=[early_stop_callback, mlflow_callback]
+    callbacks=[mlflow_callback,early_stop_callback]
 )
 
 print("Starting training...")
@@ -248,9 +253,7 @@ try:
         "train_steps_per_second": train_result.metrics['train_steps_per_second']
     })
 
-    print("Evaluating on validation set...")
-    val_metrics = trainer.evaluate()
-    mlflow.log_metrics({f"final_{k}": v for k, v in val_metrics.items()})
+ 
 
     print("Evaluating on test set...")
     test_metrics = trainer.evaluate(test_data)
@@ -274,8 +277,6 @@ try:
     tokenizer.save_pretrained(tokenizer_path)
     mlflow.log_artifacts(tokenizer_path, artifact_path="tokenizer")
 
-    if os.path.exists(output_directory):
-        mlflow.log_artifacts(output_directory, artifact_path="training_outputs")
 
     print("Training complete!")
     print(f"MLflow run ID: {mlflow.active_run().info.run_id}")
@@ -287,3 +288,39 @@ except Exception as e:
     raise
 finally:
     mlflow.end_run()
+
+
+
+TASK_KEYS = ['calcam1_labels', 'calcam2_labels', 'calcam3_labels', 'calcam4_labels', 'calcam5_labels', 'calcam6_labels']
+
+# --- Add this block after trainer.evaluate(test_data) ---
+
+print("Generating confusion matrices...")
+all_preds = [[] for _ in range(6)]
+all_labels_cm = [[] for _ in range(6)]
+
+for batch in trainer.get_test_dataloader(test_data):
+    batch = {k: v.to(trainer.args.device) for k, v in batch.items()}
+    task_labels = {k: batch.pop(k) for k in TASK_KEYS}
+
+    with torch.no_grad():
+        outputs = model(**batch, **task_labels)
+    logits_tuple = outputs[1:]
+
+    for i, logits in enumerate(logits_tuple):
+        all_preds[i].extend(torch.argmax(logits, dim=-1).cpu().numpy().tolist())
+        all_labels_cm[i].extend(task_labels[TASK_KEYS[i]].cpu().numpy().tolist())
+
+fig = plt.figure(figsize=(18, 12))
+fig.suptitle('Confusion Matrices — Test Set', fontsize=16, fontweight='bold')
+gs = gridspec.GridSpec(2, 3, figure=fig, hspace=0.45, wspace=0.35)
+
+for i, name in enumerate(label_names):
+    ax = fig.add_subplot(gs[i // 3, i % 3])
+    cm = confusion_matrix(all_labels_cm[i], all_preds[i], labels=[0, 1])
+    ConfusionMatrixDisplay(cm, display_labels=['Neg', 'Pos']).plot(ax=ax, cmap=plt.cm.Blues, colorbar=False, values_format='d')
+    ax.set_title(name, fontsize=10, fontweight='semibold')
+
+plt.tight_layout()
+plt.savefig('confusion_matrices.png', dpi=150, bbox_inches='tight')
+plt.show()
