@@ -21,11 +21,11 @@ EXPERIMENT_NAME = "multi_task_bert_calcam"
 RESULTS_DIRECTORY = './results/experiment'
 PRETRAINED_MODEL_NAME = "bert-base-uncased"
 BERT_CONFIG = BertConfig.from_pretrained(PRETRAINED_MODEL_NAME)
-NUM_TRAIN_EPOCHS = 15
+NUM_TRAIN_EPOCHS = 10
 
 output_directory = RESULTS_DIRECTORY
 eval_strategy = 'epoch'
-per_device_train_batch_size = 8
+per_device_train_batch_size = 16
 per_device_eval_batch_size = 4
 gradient_accumulation_steps = 2
 learning_rate = 2e-5
@@ -52,7 +52,7 @@ print(learning_rate)
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 mlflow.set_experiment(EXPERIMENT_NAME)
 
-mlflow.start_run(run_name=f"training_{learning_rate}_{num_train_epochs}_avg_loss")
+mlflow.start_run(run_name=f"training_{learning_rate}_avg_loss_batch:{per_device_train_batch_size}")
 
 mlflow.log_params({
     'pretrained_model': PRETRAINED_MODEL_NAME,
@@ -239,8 +239,19 @@ trainer = MultiTaskTrainer(
     eval_dataset=val_data,
     compute_metrics=compute_metrics,
     data_collator=data_collator,
-    callbacks=[mlflow_callback,early_stop_callback]
+    callbacks=[mlflow_callback]
 )
+
+# Calgary-Cambridge construct names mapped to each calcam task
+CONSTRUCT_NAMES = [
+    "Opening",
+    "Closing &\nNext Steps",
+    "Agenda\nSetting",
+    "Patient Narrative\nSupported",
+    "Structure &\nSignposting",
+    "Summary &\nCheckback",
+]
+TASK_KEYS = ['calcam1_labels', 'calcam2_labels', 'calcam3_labels', 'calcam4_labels', 'calcam5_labels', 'calcam6_labels']
 
 print("Starting training...")
 try:
@@ -253,12 +264,105 @@ try:
         "train_steps_per_second": train_result.metrics['train_steps_per_second']
     })
 
- 
-
     print("Evaluating on test set...")
     test_metrics = trainer.evaluate(test_data)
     mlflow.log_metrics({f"test_{k}": v for k, v in test_metrics.items()})
 
+    # -------------------------------------------------------------------------
+    # Bar chart: per-task F1 + mean F1 on test set
+    # -------------------------------------------------------------------------
+    print("Generating F1 bar chart...")
+
+    # Debug: print keys so you can verify the exact names if something looks off
+    print("Test metric keys:", list(test_metrics.keys()))
+
+    f1_keys = [
+        'eval_f1_calcam1',
+        'eval_f1_calcam2',
+        'eval_f1_calcam3',
+        'eval_f1_calcam4',
+        'eval_f1_calcam5',
+        'eval_f1_calcam6',
+        'eval_f1_mean',
+    ]
+    bar_labels = CONSTRUCT_NAMES + ["Mean F1"]
+    f1_values = [test_metrics.get(k, 0.0) for k in f1_keys]
+
+    fig, ax = plt.subplots(figsize=(13, 6))
+    colors = ['#4C72B0'] * 6 + ['#DD8452']  # per-task = blue, mean = orange
+    bars = ax.bar(bar_labels, f1_values, color=colors, edgecolor='white', linewidth=0.8, width=0.6)
+
+    # Value labels on top of each bar
+    for bar, val in zip(bars, f1_values):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.012,
+            f'{val:.3f}',
+            ha='center', va='bottom', fontsize=10, fontweight='semibold'
+        )
+
+    # Dashed reference line at mean F1
+    mean_f1 = f1_values[-1]
+    ax.axhline(
+        y=mean_f1, color='#DD8452', linestyle='--', linewidth=1.4,
+        alpha=0.7, label=f'Mean F1 = {mean_f1:.3f}'
+    )
+
+    ax.set_ylim(0, 1.12)
+    ax.set_ylabel('F1 Score', fontsize=12)
+    ax.set_title('Test Set F1 — Calgary-Cambridge Constructs', fontsize=14, fontweight='bold')
+    ax.legend(fontsize=10)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+    plt.tight_layout()
+    bar_chart_path = os.path.join(output_directory, 'test_f1_bar_chart.png')
+    plt.savefig(bar_chart_path, dpi=150, bbox_inches='tight')
+    mlflow.log_artifact(bar_chart_path, artifact_path="plots")
+    plt.show()
+    print(f"F1 bar chart saved to {bar_chart_path} and logged to MLflow.")
+
+    # -------------------------------------------------------------------------
+    # Confusion matrices: one per task on test set
+    # -------------------------------------------------------------------------
+    print("Generating confusion matrices...")
+    all_preds = [[] for _ in range(6)]
+    all_labels_cm = [[] for _ in range(6)]
+
+    for batch in trainer.get_test_dataloader(test_data):
+        batch = {k: v.to(trainer.args.device) for k, v in batch.items()}
+        task_labels = {k: batch.pop(k) for k in TASK_KEYS}
+
+        with torch.no_grad():
+            outputs = model(**batch, **task_labels)
+        logits_tuple = outputs[1:]
+
+        for i, logits in enumerate(logits_tuple):
+            all_preds[i].extend(torch.argmax(logits, dim=-1).cpu().numpy().tolist())
+            all_labels_cm[i].extend(task_labels[TASK_KEYS[i]].cpu().numpy().tolist())
+
+    fig = plt.figure(figsize=(18, 12))
+    fig.suptitle('Confusion Matrices — Test Set', fontsize=16, fontweight='bold')
+    gs = gridspec.GridSpec(2, 3, figure=fig, hspace=0.45, wspace=0.35)
+
+    for i, name in enumerate(CONSTRUCT_NAMES):
+        ax = fig.add_subplot(gs[i // 3, i % 3])
+        cm = confusion_matrix(all_labels_cm[i], all_preds[i], labels=[0, 1])
+        ConfusionMatrixDisplay(cm, display_labels=['Neg', 'Pos']).plot(
+            ax=ax, cmap=plt.cm.Blues, colorbar=False, values_format='d'
+        )
+        ax.set_title(name, fontsize=10, fontweight='semibold')
+
+    plt.tight_layout()
+    cm_path = os.path.join(output_directory, 'confusion_matrices.png')
+    plt.savefig(cm_path, dpi=150, bbox_inches='tight')
+    mlflow.log_artifact(cm_path, artifact_path="plots")
+    plt.show()
+    print(f"Confusion matrices saved to {cm_path} and logged to MLflow.")
+
+    # -------------------------------------------------------------------------
+    # Save model + tokenizer
+    # -------------------------------------------------------------------------
     print("Saving model...")
     model_path = os.path.join(output_directory, "final_model")
     trainer.save_model(model_path)
@@ -277,7 +381,6 @@ try:
     tokenizer.save_pretrained(tokenizer_path)
     mlflow.log_artifacts(tokenizer_path, artifact_path="tokenizer")
 
-
     print("Training complete!")
     print(f"MLflow run ID: {mlflow.active_run().info.run_id}")
     print(f"Test metrics: {test_metrics}")
@@ -288,39 +391,3 @@ except Exception as e:
     raise
 finally:
     mlflow.end_run()
-
-
-
-TASK_KEYS = ['calcam1_labels', 'calcam2_labels', 'calcam3_labels', 'calcam4_labels', 'calcam5_labels', 'calcam6_labels']
-
-# --- Add this block after trainer.evaluate(test_data) ---
-
-print("Generating confusion matrices...")
-all_preds = [[] for _ in range(6)]
-all_labels_cm = [[] for _ in range(6)]
-
-for batch in trainer.get_test_dataloader(test_data):
-    batch = {k: v.to(trainer.args.device) for k, v in batch.items()}
-    task_labels = {k: batch.pop(k) for k in TASK_KEYS}
-
-    with torch.no_grad():
-        outputs = model(**batch, **task_labels)
-    logits_tuple = outputs[1:]
-
-    for i, logits in enumerate(logits_tuple):
-        all_preds[i].extend(torch.argmax(logits, dim=-1).cpu().numpy().tolist())
-        all_labels_cm[i].extend(task_labels[TASK_KEYS[i]].cpu().numpy().tolist())
-
-fig = plt.figure(figsize=(18, 12))
-fig.suptitle('Confusion Matrices — Test Set', fontsize=16, fontweight='bold')
-gs = gridspec.GridSpec(2, 3, figure=fig, hspace=0.45, wspace=0.35)
-
-for i, name in enumerate(label_names):
-    ax = fig.add_subplot(gs[i // 3, i % 3])
-    cm = confusion_matrix(all_labels_cm[i], all_preds[i], labels=[0, 1])
-    ConfusionMatrixDisplay(cm, display_labels=['Neg', 'Pos']).plot(ax=ax, cmap=plt.cm.Blues, colorbar=False, values_format='d')
-    ax.set_title(name, fontsize=10, fontweight='semibold')
-
-plt.tight_layout()
-plt.savefig('confusion_matrices.png', dpi=150, bbox_inches='tight')
-plt.show()
