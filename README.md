@@ -436,7 +436,7 @@ mlflow ui
 
 - **Label quality validation**: No inter-rater reliability analysis comparing LLM labels against human expert annotations yet. Adding a human-labeled gold standard subset would strengthen confidence.
 - **Token truncation**: The primary BERT model truncates at 512 tokens. The Longformer variant addresses this but hasn't been fully benchmarked.
-- **Missing dependencies in `requirements.txt`**: `scikit-learn`, `evaluate`, and `matplotlib` are used but not listed.
+- **More balanced datasets**: Balance out heavily skewed datasets with their synthetic counterparts.
 - **Hardcoded paths**: `trainer.py` contains an absolute path from the DGX Spark development environment. This needs to be parameterized.
 - **Prompt versioning**: Consolidating prompt iterations into a single versioned system would reduce confusion.
 - **Nurse pipeline scale-up**: The NURSE Explore dimension has only been piloted on 20 conversations — scaling to the full corpus is a natural next step.
