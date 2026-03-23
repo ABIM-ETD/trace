@@ -1,101 +1,111 @@
-# Calgary-Cambridge Clinical Conversation Evaluation Pipeline
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/HuggingFace-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="HuggingFace">
+  <img src="https://img.shields.io/badge/MLflow-0194E2?style=for-the-badge&logo=mlflow&logoColor=white" alt="MLflow">
+  <img src="https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama">
+</p>
 
-An end-to-end ML pipeline for evaluating doctor-patient conversations against the [Calgary-Cambridge Guide](https://www.skillscascade.com/handouts/CalgaryCambridgeGuide.pdf) framework. The project uses LLM-based labeling (Ollama/Llama 3.3) to generate training data, then fine-tunes a multi-task BERT classifier to predict communication quality scores at scale.
+<h1 align="center">🩺 Calgary-Cambridge Clinical Conversation Evaluator</h1>
 
----
+<p align="center">
+  <strong>An end-to-end ML pipeline that scores doctor-patient conversations<br>against the Calgary-Cambridge Guide — the gold standard for clinical communication.</strong>
+</p>
 
-## Table of Contents
-
-- [Background & Motivation](#background--motivation)
-- [What is the Calgary-Cambridge Guide?](#what-is-the-calgary-cambridge-guide)
-- [Project Architecture](#project-architecture)
-- [Repository Structure](#repository-structure)
-- [Phase 1 — LLM-Based Data Labeling](#phase-1--llm-based-data-labeling)
-- [Phase 2 — Multi-Task BERT Fine-Tuning](#phase-2--multi-task-bert-fine-tuning)
-- [Data Sources](#data-sources)
-- [Setup & Installation](#setup--installation)
-- [Usage](#usage)
-- [Experiment Tracking (MLflow)](#experiment-tracking-mlflow)
-- [Key Design Decisions](#key-design-decisions)
-- [Future Work & Known Limitations](#future-work--known-limitations)
+<p align="center">
+  <em>LLM-powered labeling → Multi-task BERT fine-tuning → Fast inference at scale</em>
+</p>
 
 ---
 
-## Background & Motivation
+## The Problem
 
-ABIM (American Board of Internal Medicine) uses simulated clinical conversations for medical education and assessment. Evaluating the *communication quality* of these conversations — not just clinical accuracy — is critical for training effective physicians. This project automates that evaluation by scoring conversations across six structured communication dimensions drawn from the Calgary-Cambridge Guide.
+The **American Board of Internal Medicine (ABIM)** uses simulated clinical conversations for physician training and assessment. Evaluating the *communication quality* of these encounters — not just clinical correctness — is critical for training effective doctors. But manual evaluation doesn't scale: there are **163,000+ conversations** in the corpus.
 
-The pipeline follows a two-phase approach:
+This project automates that evaluation by scoring conversations across **six structured communication dimensions** drawn from the [Calgary-Cambridge Guide](https://www.skillscascade.com/handouts/CalgaryCambridgeGuide.pdf), the most widely adopted framework for medical consultation structure worldwide.
 
-1. **Label**: Use a large language model (Llama 3.3 70B via Ollama) to score thousands of conversations with carefully engineered prompts.
-2. **Train**: Use those LLM-generated labels to fine-tune a lightweight BERT model that can classify conversations cheaply and quickly at inference time.
+## The Approach
 
----
-
-## What is the Calgary-Cambridge Guide?
-
-The Calgary-Cambridge Guide is a widely adopted framework for structuring medical consultations. This project evaluates six core dimensions, each scored as **0 (Absent)** or **1 (Present)**:
-
-| Dimension | Column Name | What It Measures |
-|-----------|-------------|------------------|
-| **Opening** | `cc_opening` | Does the doctor greet the patient and build rapport before clinical content? |
-| **Agenda Setting** | `cc_agenda_set` | Does the doctor establish the visit scope and invite additional concerns? |
-| **Patient Narrative** | `cc_patient_narrative_supported` | Is the patient given space to tell their story in their own words? |
-| **Structure & Signposting** | `cc_structure_signposting` | Does the doctor announce transitions and organize the clinical exploration? |
-| **Summary & Checkback** | `cc_summary_checkback` | Does the doctor summarize findings and check for understanding? |
-| **Closing & Next Steps** | `cc_closing_next_steps` | Does the doctor propose a plan, follow-up, or provide closure? |
-
-Each dimension is independently scored — a conversation can score 1 on closing but 0 on summary. Scoring is based on **communicative function and intent**, not keyword matching.
-
----
-
-## Project Architecture
+The pipeline uses a two-phase **knowledge distillation** strategy:
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Phase 1: Data Labeling                    │
-│                                                             │
-│   Raw Conversations (CSV)                                   │
-│         │                                                   │
-│         ▼                                                   │
-│   DataLabel class                                           │
-│     ├── Loads CSV with encoding detection                   │
-│     ├── Constructs evaluation prompt per conversation        │
-│     └── Calls Ollama (Llama 3.3 70B) with:                  │
-│           ├── System prompt (evaluator role)                 │
-│           └── Detailed Calgary-Cambridge eval prompt         │
-│                with scoring rubrics & worked examples        │
-│         │                                                   │
-│         ▼                                                   │
-│   Labeled CSV (6 binary columns added)                      │
-└─────────────────────┬───────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Phase 2: Fine-Tuning                        │
-│                                                             │
-│   Labeled CSV                                               │
-│         │                                                   │
-│         ▼                                                   │
-│   DataClass                                                 │
-│     ├── Tokenizes with BERT tokenizer (max_length=512)      │
-│     └── Splits: 80% train / 10% val / 10% test             │
-│         │                                                   │
-│         ▼                                                   │
-│   MultiTaskBertClass (custom model)                         │
-│     ├── Shared BERT encoder (distilbert-base-uncased)       │
-│     └── 6 independent classification heads (→ 3 classes)    │
-│         │                                                   │
-│         ▼                                                   │
-│   MultiTaskTrainer (custom HF Trainer)                      │
-│     ├── Custom loss: sum of 6 CrossEntropy losses           │
-│     ├── MLflow experiment tracking                          │
-│     ├── Early stopping (patience=3)                         │
-│     └── Weighted F1 per task as metrics                     │
-│         │                                                   │
-│         ▼                                                   │
-│   Saved model + tokenizer + MLflow artifacts                │
-└─────────────────────────────────────────────────────────────┘
+Phase 1: Label                              Phase 2: Train
+┌──────────────────────────┐                ┌──────────────────────────┐
+│  Llama 3.3 70B (Ollama)  │   ──labels──▶  │  Multi-Task BERT (110M)  │
+│  Slow, expensive, smart  │                │  Fast, cheap, scalable   │
+│  ~minutes per conversation│                │  ~milliseconds per conv  │
+└──────────────────────────┘                └──────────────────────────┘
+```
+
+Use a powerful LLM to generate high-quality training labels with carefully engineered prompts, then distill that understanding into a lightweight BERT model for production inference.
+
+---
+
+## What Gets Scored
+
+Each conversation is independently evaluated across six dimensions. Every dimension receives a binary score: **1 (Present)** or **0 (Absent)**.
+
+| # | Dimension | What It Measures |
+|:-:|-----------|------------------|
+| 1 | **Opening & Rapport** | Does the doctor greet the patient and build a human connection before clinical content? |
+| 2 | **Agenda Setting** | Does the doctor establish the visit scope and invite additional concerns? |
+| 3 | **Patient Narrative** | Is the patient given space to tell their story in their own words? |
+| 4 | **Structure & Signposting** | Does the doctor announce transitions and organize the clinical exploration? |
+| 5 | **Summary & Checkback** | Does the doctor summarize findings and verify understanding? |
+| 6 | **Closing & Next Steps** | Does the doctor propose a plan, follow-up, or provide closure? |
+
+> Scoring is based on **communicative function and intent**, not keyword matching — real transcripts contain filler words, informal language, and interruptions.
+
+---
+
+## Architecture
+
+```
+                         ┌─────────────────────────────────────────┐
+                         │          PHASE 1 · DATA LABELING        │
+                         │                                         │
+                         │   Raw Conversations (163K transcripts)  │
+                         │              │                          │
+                         │              ▼                          │
+                         │   DataLabel class                       │
+                         │     ├─ CSV loading (auto-encoding)      │
+                         │     ├─ Prompt construction per convo    │
+                         │     └─ Ollama API call ───────────┐     │
+                         │         ├─ System prompt (role)   │     │
+                         │         ├─ Rubric + examples      │     │
+                         │         └─ Temperature 0 (JSON)   │     │
+                         │              │                    │     │
+                         │              ▼                          │
+                         │   Labeled CSV (6 binary columns)        │
+                         └──────────────┬──────────────────────────┘
+                                        │
+                                        ▼
+                         ┌─────────────────────────────────────────┐
+                         │          PHASE 2 · FINE-TUNING          │
+                         │                                         │
+                         │   Labeled CSV                           │
+                         │              │                          │
+                         │              ▼                          │
+                         │   DataClass                             │
+                         │     ├─ BERT tokenization (512 tokens)   │
+                         │     └─ Stratified 80/10/10 split        │
+                         │              │                          │
+                         │              ▼                          │
+                         │   MultiTaskBertClass                    │
+                         │     ├─ Shared BERT encoder              │
+                         │     ├─ 6 independent binary heads       │
+                         │     └─ Balanced class weights           │
+                         │              │                          │
+                         │              ▼                          │
+                         │   MultiTaskTrainer                      │
+                         │     ├─ Averaged CrossEntropy (6 tasks)  │
+                         │     ├─ MLflow experiment tracking       │
+                         │     ├─ Early stopping (patience=3)      │
+                         │     └─ Weighted F1 per task              │
+                         │              │                          │
+                         │              ▼                          │
+                         │   Saved model + artifacts + plots       │
+                         └─────────────────────────────────────────┘
 ```
 
 ---
@@ -106,30 +116,47 @@ Each dimension is independently scored — a conversation can score 1 on closing
 Intern-Project/
 ├── README.md
 ├── requirements.txt
-├── .gitignore                          # Ignores mlruns/ and results/
 │
 └── src/
-    ├── __init__.py
-    │
-    ├── label-data/                     # Phase 1: LLM-based labeling
-    │   ├── __init__.py
-    │   ├── data_ingest_and_label.py    # Core DataLabel class
+    ├── label-data/                          # ── Phase 1: LLM Labeling ──
     │   │
-    │   ├── prompts/
-    │   │   ├── system_prompt.py        # Evaluator role definition
-    │   │   ├── conversation_eval_prompt.py   # Scoring rubric (shorter version)
-    │   │   └── conversation_eval_prompt      # Extended rubric with detailed examples
+    │   ├── calgary_files/                   # Labeling scripts (one per dimension)
+    │   │   ├── data_ingest_and_label_cc_opening.py
+    │   │   ├── data_ingest_and_label_cc_closing.py
+    │   │   ├── data_ingest_and_label_agenda_setting.py
+    │   │   ├── data_ingest_and_label_patient_narrative.py
+    │   │   ├── data_ingest_and_label_signposting.py
+    │   │   └── data_ingest_and_label_summary_checkback.py
     │   │
-    │   └── data_source/                # Conversation datasets            
+    │   ├── calgary_prompts/                 # Evaluation prompts & rubrics
+    │   │   ├── system_prompt.py             # Evaluator role definition
+    │   │   └── conversation_eval_prompt_*.py # Per-dimension scoring rubrics
+    │   │
+    │   ├── calgary_data_files/              # Datasets & labeled outputs
+    │   │   ├── ABIM_BehaviorAnalysis_medical_conversations.csv  (163K rows)
+    │   │   ├── AnalysisABIM_BehaviorConvos.csv                  (3.1K rows)
+    │   │   ├── labeled_conversations_*_final.csv                (per-dimension)
+    │   │   └── merged_dataset_clean.csv                         (training-ready)
+    │   │
+    │   ├── nurse_files/                     # Nurse conversation variant
+    │   │   └── data_ingest_and_label_n.py
+    │   ├── nurse_prompts/                   # Nurse-specific evaluation prompts
+    │   └── nurse_data_files/                # Nurse conversation datasets
     │
-    └── fine-tune/                      # Phase 2: BERT fine-tuning
-        ├── __init__.py
-        └── fine-tuning/
-            ├── __init__.py
-            ├── load_and_prepare_data.py     # Data loading, tokenization, train/val/test split
-            ├── load_model.py                # MultiTaskBertClass architecture
-            ├── metrics.py                   # Weighted F1 computation per task
-            └── trainer.py                   # Training loop, MLflow logging, data collator
+    └── fine-tune/                           # ── Phase 2: Model Training ──
+        │
+        ├── fine-tuning/                     # BERT-based classifier
+        │   ├── load_and_prepare_data.py     # Tokenization + stratified split
+        │   ├── load_model.py                # MultiTaskBertClass (6-head BERT)
+        │   ├── metrics.py                   # Weighted F1 per task
+        │   └── trainer.py                   # Training loop + MLflow + visualization
+        │
+        └── fine-tuning-longformer/          # Longformer variant (4096 tokens)
+            ├── load_model.py                # MultiTaskLongformerClass
+            ├── load_and_prepare_data.py
+            ├── metrics.py
+            ├── trainer.py
+            └── trainer1.py
 ```
 
 ---
@@ -138,147 +165,135 @@ Intern-Project/
 
 ### How It Works
 
-The `DataLabel` class in `data_ingest_and_label.py` orchestrates the labeling pipeline:
+Each of the six Calgary-Cambridge dimensions has its own labeling script and evaluation prompt. The `DataLabel` class orchestrates the pipeline:
 
-1. **Load** a CSV of doctor-patient conversation transcripts (with automatic encoding detection).
-2. **For each conversation**, construct a prompt by combining the Calgary-Cambridge evaluation rubric with the conversation text.
-3. **Send to Ollama** running Llama 3.3 70B locally, requesting structured JSON output at temperature 0 for consistency.
-4. **Parse** the JSON response into six binary columns and append to the DataFrame.
-5. **Save** the enriched CSV.
+1. **Load** a CSV of conversation transcripts (with automatic encoding detection across UTF-8, Latin-1, CP1252, etc.)
+2. **Construct** a per-conversation prompt combining the dimension-specific rubric with the transcript text
+3. **Call Ollama** (Llama 3.3 70B) with structured JSON output at temperature 0
+4. **Parse** the binary score and append to the DataFrame
+5. **Save** the labeled CSV
 
-### The Evaluation Prompt
+### Prompt Engineering
 
-The prompt engineering is a core part of this project. The evaluation prompt (`conversation_eval_prompt.py`) includes:
+The evaluation prompts are the backbone of labeling quality. Each dimension's prompt includes:
 
-- Explicit scoring rubrics for all six dimensions with clear criteria for 0 vs. 1.
-- **Grounding examples** pulled from real clinical conversations showing what each score looks like in practice.
-- "Key distinctions" sections addressing common edge cases (e.g., "What brings you in?" alone does NOT count as agenda setting).
-- A fully worked example showing the scoring process applied to a complete conversation.
-- Instructions to score on **communicative function**, not keyword matching — important because real transcripts contain filler words, informal language, and interruptions.
+- **Explicit rubric checklists** with clear criteria for 0 vs. 1 scoring
+- **Grounding examples** from real clinical conversations showing what each score looks like
+- **Key distinctions** addressing common edge cases (e.g., *"What brings you in?"* alone does NOT constitute agenda setting)
+- **A fully worked example** demonstrating the scoring process on a complete conversation
+- **Function-over-form instructions** — score on communicative intent, not keyword matching
 
 ### Ollama Configuration
 
-The labeling uses these Ollama settings:
-
-- **Model**: `llama3.3:70b`
-- **Temperature**: `0` (deterministic output for consistency)
-- **Context window**: `12,000` tokens (accommodates long conversations)
-- **Output format**: `json` (structured output enforcement)
+| Parameter | Value | Rationale |
+|-----------|-------|-----------|
+| Model | `llama3.3:70b` | Strong clinical reasoning ability |
+| Temperature | `0` | Deterministic for labeling consistency |
+| Context window | `12,000` tokens | Accommodates long transcripts |
+| Output format | `json` | Enforced structured output |
 
 ---
 
 ## Phase 2 — Multi-Task BERT Fine-Tuning
 
-### Model Architecture (`load_model.py`)
+### Model Architecture
 
-`MultiTaskBertClass` extends `BertPreTrainedModel` with a shared-encoder, multi-head design:
+**`MultiTaskBertClass`** — a shared BERT encoder with six independent binary classification heads:
 
-- **Backbone**: `distilbert-base-uncased` (BERT encoder producing pooled [CLS] representations).
-- **Classification heads**: Six independent `nn.Linear(hidden_size, 3)` layers — one per Calgary-Cambridge dimension. **Note**: Since labels are binary (0/1), these should ideally be `nn.Linear(hidden_size, 2)`. See [Key Design Decisions](#key-design-decisions).
-- **Dropout**: Applied to the pooled output before the classification heads (uses BERT's configured dropout rate).
-- **Loss**: Sum of six `CrossEntropyLoss` values — one per task. All tasks contribute equally.
+```
+                    Input Tokens
+                        │
+                        ▼
+               ┌─────────────────┐
+               │   BERT Encoder   │   (bert-base-uncased, 110M params)
+               │   [CLS] pooling  │
+               └────────┬────────┘
+                        │
+                    Dropout
+                        │
+            ┌───┬───┬───┼───┬───┬───┐
+            ▼   ▼   ▼   ▼   ▼   ▼   ▼
+          Head₁ Head₂ Head₃ Head₄ Head₅ Head₆
+           │     │     │     │     │     │
+           ▼     ▼     ▼     ▼     ▼     ▼
+         Open  Close Agenda Narr. Sign. Summ.
+```
 
-### Data Pipeline (`load_and_prepare_data.py`)
+Each head is a simple `Linear(hidden_size → 2)` layer. Loss is the **mean of six CrossEntropy losses** with per-task class balancing computed from training data.
 
-The `DataClass` handles data preparation:
+### Longformer Variant
 
-1. Loads the labeled CSV using HuggingFace `datasets`.
-2. Tokenizes the `conversation` column with the BERT tokenizer (padding to `max_length=512`, truncation enabled).
-3. Splits into **train (80%) / validation (10%) / test (10%)** using `train_test_split` with a fixed random seed (42).
+A `MultiTaskLongformerClass` is also included for handling longer conversations (up to 4,096 tokens vs. BERT's 512), using global attention on the `[CLS]` token.
 
-### Training Configuration (`trainer.py`)
-
-The training setup includes several custom components:
-
-**`MultiTaskDataCollator`**: Maps the six Calgary-Cambridge label columns from the dataset into the model's expected `calcam1_labels` through `calcam6_labels` format, converting everything to tensors.
-
-**`MultiTaskTrainer`**: Extends HuggingFace's `Trainer` with:
-- Custom `compute_loss` that extracts the six label sets from inputs and passes them to the model.
-- Custom `prediction_step` that returns all six sets of logits and labels for metric computation.
-
-**`MLflowLoggingCallback`**: Logs all training and evaluation metrics to MLflow at each step/epoch.
-
-**Hyperparameters**:
+### Training Configuration
 
 | Parameter | Value |
 |-----------|-------|
-| Base model | `distilbert-base-uncased` |
-| Epochs | 1 |
-| Batch size | 4 (effective 8 with gradient accumulation) |
-| Learning rate | 2e-5 |
-| LR scheduler | Linear with 5% warmup |
+| Base model | `bert-base-uncased` |
+| Epochs | 10 (early stopping, patience 3) |
+| Batch size | 16 (effective 32 with gradient accumulation) |
+| Learning rate | 2e-5 with linear warmup (5%) |
 | Weight decay | 0.01 |
 | Max gradient norm | 1.0 |
-| Early stopping | Patience of 3 epochs |
-| Best model metric | `eval_f1_calcam1` |
+| Best model metric | `eval_f1_mean` |
+| Class weights | Balanced (sklearn `compute_class_weight`) |
 
-### Metrics (`metrics.py`)
+### Metrics & Evaluation
 
-Evaluation computes **weighted F1 score** for each of the six tasks independently, using `evaluate.load('f1')`. This gives a per-task performance breakdown: `f1_calcam1` through `f1_calcam6`.
+The pipeline computes **weighted F1** for each task independently and reports a mean across all six. Training produces:
+
+- **Per-task F1 bar chart** — visualizes strengths and weaknesses across dimensions
+- **Confusion matrices** — one per task on the held-out test set
+- **Full MLflow tracking** — parameters, metrics, model artifacts, and plots
 
 ---
 
 ## Data Sources
 
-| File | Rows | Description |
-|------|------|-------------|
-| `ABIM_BehaviorAnalysis_medical_conversations.csv` | ~163K | Full corpus of medical conversation transcripts |
-| `AnalysisABIM_BehaviorConvos.csv` | ~3.1K | Curated subset used as input to the labeling pipeline |
-| `gpt-3.5_sampled.csv` | ~181 | Synthetically generated conversations from GPT-3.5 |
-| `labeled_conversations_first10.csv` | ~606 | Partial labeling run output (with Calgary-Cambridge scores) |
-| `labeled_conversations_first20.csv` | ~3.1K | Full labeling run output (with Calgary-Cambridge scores) |
+| Dataset | Rows | Description |
+|---------|-----:|-------------|
+| `ABIM_BehaviorAnalysis_medical_conversations.csv` | ~163K | Full corpus of ABIM conversation transcripts |
+| `AnalysisABIM_BehaviorConvos.csv` | ~3.1K | Curated subset used as labeling input |
+| `labeled_conversations_*_final.csv` | ~163K each | Per-dimension labeled outputs |
+| `merged_dataset_clean.csv` | ~157K | Merged and cleaned dataset ready for training |
+| `labeled_convos_n_20.csv` | ~3.1K | Nurse conversation labels |
 
 ---
 
-## Setup & Installation
+## Getting Started
 
 ### Prerequisites
 
 - **Python 3.10+**
-- **Ollama** installed and running locally (for Phase 1 labeling) — [install guide](https://ollama.ai)
-- **GPU recommended** for Phase 2 fine-tuning (CUDA-compatible)
+- **Ollama** installed and running locally — [install guide](https://ollama.ai) *(Phase 1 only)*
+- **CUDA-compatible GPU** recommended for fine-tuning *(Phase 2)*
 
-### Install Dependencies
+### Installation
 
 ```bash
+# Clone the repository
+git clone https://github.com/your-org/Intern-Project.git
+cd Intern-Project
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Additional required packages (not in requirements.txt)
+pip install scikit-learn evaluate matplotlib
 ```
 
-The `requirements.txt` includes:
-
-```
-pandas
-transformers
-requests
-ollama
-mlflow
-torch
-tqdm
-datasets
-```
-
-You will also need `scikit-learn` and `evaluate` (used in the fine-tuning code but not listed in requirements):
-
-```bash
-pip install scikit-learn evaluate
-```
-
-### Pull the Ollama Model (Phase 1 only)
+### Pull the Ollama Model *(Phase 1 only)*
 
 ```bash
 ollama pull llama3.3:70b
 ```
 
----
-
-## Usage
-
-### Phase 1: Label Conversations
+### Run Phase 1 — Label Conversations
 
 ```python
-from src.label_data.data_ingest_and_label import DataLabel
-from src.label_data.prompts.conversation_eval_prompt import CONVERSATION_EVAL_PROMPT
-from src.label_data.prompts.system_prompt import SYSTEM_PROMPT
+from src.label_data.calgary_files.data_ingest_and_label_cc_opening import DataLabel
+from src.label_data.calgary_prompts.conversation_eval_prompt_cc_opening import CONVERSATION_EVAL_PROMPT
+from src.label_data.calgary_prompts.system_prompt import SYSTEM_PROMPT
 
 labeler = DataLabel(
     path_to_data="path/to/conversations.csv",
@@ -288,72 +303,68 @@ labeler = DataLabel(
     conversation_eval_prompt=CONVERSATION_EVAL_PROMPT
 )
 
-# Label all conversations (or pass limit=N for a subset)
+# Label all conversations (pass limit=N for testing)
 labeled_df = labeler.load_and_label_conversations_together(limit=None)
 ```
 
-**Note**: Labeling ~3K conversations with a 70B model takes significant time. Use `limit` for testing.
+> **Note:** Labeling ~163K conversations with a 70B model is time-intensive. Use `limit` for iterative testing.
 
-### Phase 2: Fine-Tune the BERT Model
-
-The training script in `trainer.py` is currently configured to run as a module-level script. Update the `data_path` in the `DataClass` instantiation to point to your labeled CSV, then run:
+### Run Phase 2 — Fine-Tune the Model
 
 ```bash
+# Update the data_path in trainer.py to your labeled CSV, then:
 cd src/fine-tune
 python -m fine-tuning.trainer
 ```
 
-The training pipeline will:
-1. Load and tokenize the labeled conversations.
-2. Train the multi-task BERT model with MLflow tracking.
-3. Evaluate on validation and test sets.
-4. Save the model, tokenizer, and all artifacts to `./results/experiment/`.
+The pipeline will tokenize, train with MLflow tracking, evaluate on test, generate plots, and save the model to `./results/experiment/`.
 
----
-
-## Experiment Tracking (MLflow)
-
-All training runs are tracked via MLflow, stored locally in `./mlruns/` (gitignored).
-
-**Logged parameters**: model name, batch size, learning rate, train/val/test sizes, total/trainable parameter counts.
-
-**Logged metrics**: Per-epoch training loss, evaluation loss, weighted F1 for all six tasks, final test metrics.
-
-**Logged artifacts**: Trained model weights, tokenizer, training outputs.
-
-To view past experiments:
+### View Experiments
 
 ```bash
 mlflow ui
+# Navigate to http://localhost:5000
 ```
 
-Then navigate to `http://localhost:5000` in your browser.
+---
+
+## Design Decisions
+
+**Why LLM → BERT distillation?** Running a 70B model per conversation at inference is prohibitively expensive. The LLM generates high-quality labels *once*, then a lightweight BERT model (~110M params) serves fast predictions at scale — milliseconds instead of minutes.
+
+**Why per-dimension labeling scripts?** Each Calgary-Cambridge dimension has unique rubric criteria and edge cases. Dedicated prompts per dimension produce more accurate labels than a single monolithic prompt trying to score all six at once.
+
+**Why binary scoring?** The Calgary-Cambridge dimensions map naturally to "present" vs. "absent." Binary classification reduces labeling ambiguity compared to Likert scales and simplifies the model architecture.
+
+**Why balanced class weights?** Some dimensions are rarer than others in the corpus. Per-task class weighting (via `sklearn.compute_class_weight`) prevents the model from defaulting to the majority class.
+
+**Why include a Longformer variant?** BERT truncates at 512 tokens. Long conversations may lose closing/summary content that appears at the end. Longformer handles up to 4,096 tokens with efficient attention.
 
 ---
 
-## Key Design Decisions
+## Known Limitations & Future Work
 
-**Why LLM labeling → BERT fine-tuning?** Running a 70B parameter model on every conversation at inference time is expensive and slow. Using the LLM to generate high-quality training labels, then distilling that knowledge into a lightweight BERT model (~66M parameters) gives you fast, cheap inference at scale while leveraging LLM-quality understanding during the labeling phase.
-
-**Why binary (0/1) scoring?** The Calgary-Cambridge dimensions are evaluated as "present" vs "absent" — this maps naturally to a binary classification task and reduces ambiguity in the labeling prompt compared to finer-grained Likert scales.
-
-**Output classes**: The labels are strictly binary (0 or 1). 
-**Why sum-of-losses?** Each task's CrossEntropyLoss is summed with equal weighting. This is a simple but effective approach for multi-task learning when tasks are of similar difficulty and importance.
-
-**Why distilbert-base-uncased?** It offers a good balance of speed and quality for a fine-tuning base. 
+- **Missing dependencies** — `scikit-learn`, `evaluate`, and `matplotlib` are required but not listed in `requirements.txt`
+- **Hardcoded paths** — Several scripts reference absolute DGX Spark workspace paths that need parameterization
+- **Label quality validation** — No inter-rater reliability study comparing LLM labels vs. human expert annotations
+- **Token truncation** — BERT's 512-token limit may miss critical closing/summary content in long conversations
+- **Prompt versioning** — Multiple prompt versions exist; consolidating to a single versioned source would reduce confusion
 
 ---
 
-## Future Work & Known Limitations
+## Tech Stack
 
-- **Missing dependencies in requirements.txt**: `scikit-learn` and `evaluate` are used but not listed.
-- **Hardcoded paths**: The `trainer.py` and `data_ingest_and_label.py` have absolute paths from the development environment (DGX Spark workspace). These need to be parameterized or made relative.
-- **Token truncation**: Conversations are truncated to 512 tokens. Long conversations may lose critical closing/summary content that appears at the end. Consider using a model with a longer context window (e.g., Longformer) or chunking strategies.
-- **Label quality validation**: There is no inter-rater reliability analysis comparing LLM labels against human expert annotations. Adding a human-labeled gold standard subset would strengthen confidence in the training data.
-- **Class imbalance**: If certain dimensions are rarely present/absent in the data, class-weighted loss or oversampling could improve performance.
-- **Single epoch training**: The current config trains for only 1 epoch. Increasing this (with early stopping already configured) may improve convergence.
-- **Prompt versioning**: There are two versions of the evaluation prompt (a shorter `.py` version and a longer raw file). Consolidating to a single, versioned prompt would reduce confusion.
+| Component | Technology |
+|-----------|------------|
+| LLM Labeling | Ollama + Llama 3.3 70B |
+| Tokenization & Base Model | HuggingFace Transformers (BERT / Longformer) |
+| Training | PyTorch + HuggingFace Trainer |
+| Experiment Tracking | MLflow |
+| Data Processing | Pandas + scikit-learn |
+| Metrics | HuggingFace Evaluate (weighted F1) |
 
+---
 
-
-### Execution: run it as a module from the root folder. python -m src.....
+<p align="center">
+  <sub>Built for ABIM · Powered by the Calgary-Cambridge Guide</sub>
+</p>
