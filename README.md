@@ -1,4 +1,6 @@
-# Calgary-Cambridge Clinical Conversation Evaluation Pipeline
+# TRACE — Transcribing and Rating Automated Clinical Encounters
+
+> **Fall/Winter 2025–26 Co-op Capstone Project** | ABIM Engineering & Technology Division
 
 An end-to-end ML pipeline that automatically evaluates doctor-patient conversations against the [Calgary-Cambridge Guide](https://www.skillscascade.com/handouts/CalgaryCambridgeGuide.pdf) — a gold-standard framework for clinical communication. The system uses LLM-based labeling (Llama 3.3 70B via Ollama) to score **985 clinical conversations** across six communication dimensions, then distills that knowledge into a lightweight multi-task BERT classifier for fast, scalable inference.
 
@@ -119,7 +121,7 @@ A parallel **nurse evaluation pipeline** is also included, evaluating an additio
 ## Repository Structure
 
 ```
-Intern-Project/
+trace/
 ├── README.md
 ├── requirements.txt
 │
